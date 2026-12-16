@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloseBook preview</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08110d);--ink:light-dark(#0b0b10,#e8f1ec);--mute:light-dark(#4a5450,#a3b4ab);--line:light-dark(#e1e7e3,#20342a);--panel:light-dark(#f4f8f6,#0e1c15);--green:light-dark(#007a4c,#45d39b);--greenbg:light-dark(#e5f6ed,#0f2a1d);--orange:light-dark(#a84300,#ff9f60);--orangebg:light-dark(#fff0e2,#2c1a0b);--blue:light-dark(#1f4fd1,#9ab6ff);--onink:light-dark(#ffffff,#08110d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body.walking{padding-bottom:150px}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bar-top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px) 6px}
+.brand{font:700 22px/1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.brand sup{font-size:10px;letter-spacing:0;margin-left:1px}
+.brand small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:10px;letter-spacing:0}
+.seats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seats>span{font-size:14px;color:var(--mute);margin-right:2px}
+.seats button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.seats button[aria-pressed=true]{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,16px);scrollbar-width:none}
+nav.tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mute);text-decoration:none;font:500 15px Inter,sans-serif;border-bottom:2px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--green)}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px) 40px}
+h1{font:700 clamp(30px,4vw,46px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font:700 clamp(21px,2.4vw,26px)/1.2 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 8px}
+p{margin:0 0 12px}
+.lede{font-size:17px;color:var(--mute);max-width:70ch;margin:0 0 22px}
+.mute{color:var(--mute)}
+.g2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.stack{display:grid;gap:16px}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+.sample{border:1.5px dashed color-mix(in srgb,var(--mute) 50%,transparent);border-radius:14px;padding:16px;background:var(--bg)}
+.tag{display:inline-block;font:600 12px/1.6 Inter,sans-serif;padding:1px 8px;border-radius:6px;background:var(--panel);color:var(--mute);border:1px solid var(--line);margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;min-height:34px;font:500 13px Inter,sans-serif;padding:4px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--green) 45%,transparent);background:var(--greenbg);color:var(--green);cursor:pointer;text-align:left}
+.srcrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.f{font-weight:700;white-space:nowrap}
+.f.long{white-space:normal}
+.big{display:block;font:700 clamp(28px,3.6vw,40px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;white-space:normal}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:14px;margin:6px 0}
+.stat{display:grid;gap:4px;align-content:start}
+.stat small{color:var(--mute);font-size:14px;line-height:1.35}
+ul.facts{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.facts li{padding:8px 0;border-bottom:1px solid var(--line)}
+ul.facts li:last-child{border-bottom:0}
+.bars{display:grid;gap:4px}
+.brow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:10px;align-items:center;min-height:32px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:6px}
+.bar.o i{background:var(--orange)}
+@media(max-width:600px){.brow{grid-template-columns:minmax(0,1fr) auto}.brow .bar{grid-column:1/-1;order:3}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px Inter,sans-serif;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font:600 13px/1.6 Inter,sans-serif;white-space:nowrap}
+.pill.ok{background:var(--greenbg);color:var(--green)}
+.pill.warn{background:var(--orangebg);color:var(--orange)}
+.pill.plain{background:var(--panel);color:var(--mute)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--onink)}
+.btn.small{min-height:38px;padding:0 12px;font-size:14px}
+.steps5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.steps5>div{padding:14px;border-right:1px solid var(--line)}
+.steps5>div:last-child{border-right:0}
+.steps5 b{display:block;font:700 18px "Space Grotesk",Inter,sans-serif;margin-bottom:4px}
+.steps5 span{font-size:14px;color:var(--mute);line-height:1.4;display:block}
+@media(max-width:760px){.steps5{grid-template-columns:minmax(0,1fr)}.steps5>div{border-right:0;border-bottom:1px solid var(--line)}.steps5>div:last-child{border-bottom:0}}
+.ledger{display:grid;gap:0}
+.ledger .lh,.ledger .lr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);align-items:center}
+.ledger .lh{font:600 13px Inter,sans-serif;color:var(--mute)}
+.seatcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
+.seatcard{display:grid;gap:4px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:15px/1.45 Inter,sans-serif;min-height:44px}
+.seatcard b{font:700 18px "Space Grotesk",Inter,sans-serif}
+.seatcard span{color:var(--mute)}
+.seatcard:hover{border-color:var(--green)}
+.askbox{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.askbox textarea{flex:1 1 22em;min-height:72px;font:16px/1.45 Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.askbox .btn{align-self:flex-end}
+.answer{margin-top:18px}
+.answer .you{font-size:14px;color:var(--mute);margin-bottom:6px}
+.answer details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.answer summary{cursor:pointer;font-weight:600;min-height:32px}
+.follow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:16px;margin-top:26px}
+.q{display:block;width:100%;text-align:left;padding:10px 12px;margin:0 0 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.4 Inter,sans-serif;cursor:pointer;min-height:44px}
+.q:hover{border-color:var(--green)}
+.note{font-size:14px;color:var(--mute)}
+.lrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:15px/1.4 Inter,sans-serif;cursor:pointer;min-height:48px}
+.lrow:hover{background:var(--panel)}
+.lrow .id{font-weight:700;font-variant-numeric:tabular-nums}
+.lrow .meta{color:var(--mute);font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:38px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--onink)}
+.shead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:6px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px;margin:10px 0}
+.checks div{padding:10px 12px;border-radius:10px;background:var(--panel)}
+.checks small{display:block;color:var(--mute);font-size:13px}
+.crm{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.crm .ct{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);padding:10px 14px;font:600 14px Inter,sans-serif}
+.crm .cb{padding:14px;display:grid;gap:12px}
+.crm .box{border:1px solid var(--line);border-radius:10px;padding:12px}
+.crm .box b{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.tabs2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs2 button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.tabs2 button[aria-pressed=true]{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+.flagnext{background:var(--orangebg);border-radius:12px;padding:14px}
+.flagnext h3{color:var(--orange)}
+.focus{outline:3px solid var(--orange);outline-offset:4px;border-radius:14px}
+footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 40px;color:var(--mute);font-size:14px}
+.walk{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink);color:var(--onink);padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.walk p{margin:0;flex:1 1 22em;font-size:15px}
+.walk .wstep{font:600 13px Inter,sans-serif;opacity:.8;flex:0 0 100%}
+.walk button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--onink) 40%,transparent);background:transparent;color:var(--onink);font:600 14px Inter,sans-serif;cursor:pointer}
+.walk button.go{background:var(--onink);color:var(--ink)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.modal>div{background:var(--bg);color:var(--ink);width:100%;max-width:600px;max-height:80vh;overflow:auto;border-radius:16px;padding:20px}
+[hidden]{display:none!important}
+.flagT td:first-child a{white-space:nowrap}
+.focus{scroll-margin-top:130px}
+@media(max-width:600px){.focus{scroll-margin-top:12px}.askbox textarea{min-height:104px}}
+.ledger .lh,.ledger .lr{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 132px!important}
+@media(max-width:600px){.ledger .lh,.ledger .lr{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 88px!important}}
+@media print{.askbox textarea{min-height:104px}h1,h2,h3,.shead{break-after:avoid}.lrow,.panel,footer{break-inside:avoid}}.ledger .pill{justify-self:start}
+.flagT .btn{white-space:nowrap}
+@media screen and (min-width:701px){#flagQueue .flagT th:last-child,#flagQueue .flagT td:last-child{width:224px;min-width:224px}}
+.flagT .pill{white-space:normal}
+@media print,(max-width:700px){.flagT thead{display:none}.flagT,.flagT tbody,.flagT tr,.flagT td{display:block;width:100%!important;min-width:0!important;text-align:left}.flagT tr{padding:12px 0;border-bottom:1px solid var(--line);break-inside:avoid}.flagT td{border:0;padding:3px 0}.flagT td[data-h]::before{content:attr(data-h) ": ";color:var(--mute);font-size:14px}.flagT td:last-child{padding-top:8px}}
+.samplebar{margin:0 0 18px;padding:8px 12px;border-radius:10px;background:var(--orangebg);color:var(--orange);font:600 14px/1.4 Inter,sans-serif}
+.answer{animation:none!important}
+@page{size:6in 13in;margin:0.3in}
+@media print{.bar-top{position:static}nav.tabs,.walk,.seats{display:none!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding-top:8px}}
+@media(max-width:600px){.bar-top{position:static}.walk{padding:10px 16px}.walk p{font-size:14px}.walk button{min-height:38px}body.walking{padding-bottom:190px}.seats>span{flex:0 0 100%}}
+@media(prefers-reduced-motion:no-preference){.answer{animation:rise .35s ease-out}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="bar-top">
+  <div class="head">
+    <div class="brand">CloseBook<sup>TM</sup><small>Sample clinic group · all clinics</small></div>
+    <div class="seats" role="group" aria-label="See it as">
+      <span>See it as</span>
+      <button type="button" data-act="allseats" data-seat="all" aria-pressed="true">All screens</button>
+      <button type="button" data-act="seat" data-seat="rep" aria-pressed="false">Sales rep</button>
+      <button type="button" data-act="seat" data-seat="head" aria-pressed="false">Sales head</button>
+      <button type="button" data-act="seat" data-seat="mkt" aria-pressed="false">Marketing lead</button>
+      <button type="button" data-act="seat" data-seat="lead" aria-pressed="false">Leadership</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Screens">
+    <a href="#start">Start</a><a href="#ask">Ask CloseBook</a><a href="#report">Report card</a><a href="#leads">Leads</a><a href="#call">Call card</a><a href="#labels">Label check</a><a href="#reps">Reps</a><a href="#clinics">Clinics</a><a href="#price">Price</a>
+  </nav>
+</div>
+
+<main>
+<p class="samplebar">Sample data. Every name and figure on these screens is illustrative, not a client’s results.</p>
+<section id="v-start" class="view">
+  <div class="g2">
+    <div>
+      <h1>Every recorded sales call, read and checked against what was logged</h1>
+      <p class="lede">CloseBook reads each day’s calls and leads, scores the conversation, compares what happened with the label in your CRM, and flags anything that looks wrongly closed so the rep can fix it. Ask it questions in plain words, or open the weekly report card.</p>
+      <div class="panel">
+        <h3>What a first read looks like</h3>
+        <div class="stats">
+          <div class="stat"><b class="big" data-f="n_reviewed" data-fk="v"></b><small>No Response leads with 2+ minute calls, calls reviewed</small></div>
+          <div class="stat"><b class="big" data-f="n_real_pct" data-fk="v"></b><small>of those had a real two-way conversation</small></div>
+          <div class="stat"><b class="big" data-f="n_open_pct" data-fk="v"></b><small>ended with no decision: not now, a follow-up promised, or information only</small></div>
+          <div class="stat"><b class="big" data-f="lr_nr_match" data-fk="v"></b><small>of the time, “No Response” matched how the call ended</small></div>
+        </div>
+        <div class="srcrow" data-chips="S1"></div>
+      </div>
+    </div>
+    <div class="sample" id="homeLedger"></div>
+  </div>
+  <h2 style="margin-top:28px">How it works</h2>
+  <div class="steps5">
+    <div><b>Capture</b><span>Each day’s call transcripts and leads.</span></div>
+    <div><b>Evaluate</b><span>Fit, objections and the ask to book.</span></div>
+    <div><b>Classify</b><span>What really happened against what was logged.</span></div>
+    <div><b>Flag</b><span>Wrongly closed leads go back to the rep.</span></div>
+    <div><b>Coach</b><span>Best and weakest calls become training.</span></div>
+  </div>
+  <h2 style="margin-top:28px">See it from your seat</h2>
+  <div class="seatcards">
+    <button type="button" class="seatcard" data-act="seat" data-seat="rep"><b>Sales rep</b><span>Your leads, who to call first, and the flags your sales head sends you, right on the lead in your CRM.</span></button>
+    <button type="button" class="seatcard" data-act="seat" data-seat="head"><b>Sales head</b><span>Flags to decide, the team’s first-dial times, and each rep’s calls.</span></button>
+    <button type="button" class="seatcard" data-act="seat" data-seat="mkt"><b>Marketing lead</b><span>Ask about any clinic’s calls in plain words: price, reasons, sources.</span></button>
+    <button type="button" class="seatcard" data-act="seat" data-seat="lead"><b>Leadership</b><span>One weekly report card: how calls were sorted, call quality, the themes.</span></button>
+  </div>
+</section>
+
+<section id="v-ask" class="view" hidden>
+  <h1>Ask CloseBook</h1>
+  <p class="lede">Type a question about calls and leads in plain words. CloseBook answers from your calls, your CRM and your practice system, and shows how it counted. Reps keep working in your CRM, with tasks and notes on the lead and no new login. This question box is for marketing, leadership and the sales head.</p>
+  <form class="askbox" id="askForm">
+    <label for="q" class="note" style="flex:0 0 100%">Your question</label>
+    <textarea id="q" name="q" placeholder="Go back 60 days at Clinic A. How many calls that connected got as far as price, and what is our close rate?"></textarea>
+    <button class="btn primary" type="submit">Ask</button>
+  </form>
+  <div id="answer"></div>
+  <h2 style="margin-top:30px">Questions CloseBook answers in its first version</h2>
+  <p class="note">Pick one to put it in the box, then press Ask. Or type your own.</p>
+  <div class="qgroups" id="qlist"></div>
+</section>
+
+<section id="v-report" class="view" hidden></section>
+<section id="v-leads" class="view" hidden></section>
+<section id="v-call" class="view" hidden></section>
+<section id="v-labels" class="view" hidden></section>
+<section id="v-reps" class="view" hidden></section>
+<section id="v-clinics" class="view" hidden></section>
+<section id="v-price" class="view" hidden></section>
+</main>
+
+<footer>
+  <p>CloseBook reads data from your own systems and no others, under a BAA with you. It adds tasks and notes to your CRM and never changes a label: it flags, your team decides. CloseLoop™, the marketing half of the pair, can send a conversion signal to your ad platforms once you approve it in writing.</p>
+  <p>Product preview with sample data. Every clinic, rep, lead and figure on these screens is illustrative and is not any client’s results.</p>
+</footer>
+
+<div class="walk" id="walk" hidden>
+  <span class="wstep" id="wstep" data-ok></span>
+  <p id="wtext"></p>
+  <button type="button" data-act="wback">Back</button>
+  <button type="button" class="go" data-act="wnext">Next</button>
+  <button type="button" data-act="wend">End tour</button>
+</div>
+
+<div class="modal" id="srcModal" hidden role="dialog" aria-modal="true" aria-labelledby="srcTitle">
+  <div>
+    <h2 id="srcTitle">Source</h2>
+    <div id="srcBody"></div>
+    <p style="margin-top:14px"><button type="button" class="btn" data-act="srcclose">Close</button></p>
+  </div>
+</div>
+
+<script id="facts" type="application/json">{"SOURCES":{"S1":{"label":"Sample: No Response check, all clinics","window":"illustrative, last 6 months"},"S2":{"label":"Sample: Clinic A call review","window":"illustrative, last 60 days"},"S3":{"label":"Sample: Clinic A first-dial check","window":"illustrative, last 30 days"},"S4":{"label":"Sample: Clinic A wins by lead type","window":"illustrative, last 90 days"},"S5":{"label":"Sample: Clinic A new patients","window":"illustrative, last 5 months"},"S6":{"label":"Sample: Clinic B leads, new patients and office line","window":"illustrative, last 5 months"},"S7":{"label":"Sample: Clinic C leads, new patients and calls","window":"illustrative, last 5 months"},"S8":{"label":"Sample: spam check","window":"illustrative, last 90 days"}},"FACTS":{"n_closed":{"v":"360","label":"leads closed as No Response","src":"S1"},"n_2min":{"v":"234","label":"of them had a call of 2+ minutes first","src":"S1"},"n_2min_pct":{"v":"65%","label":"share of No Response closures with a 2+ minute call","src":"S1"},"n_5min_pct":{"v":"42%","label":"of all No Response closures had a call of 5+ minutes","src":"S1"},"n_reviewed":{"v":"220","label":"No Response leads with a 2+ minute call had their calls reviewed","src":"S1"},"n_real_pct":{"v":"91%","label":"of the leads reviewed had a real two-way conversation","src":"S1"},"n_open_pct":{"v":"78%","label":"ended with no decision: not now, a follow-up promised, or information only","src":"S1"},"n_notnow_pct":{"v":"43%","label":"were 'not now': thinking, timing, money or partner","src":"S1"},"n_fup_pct":{"v":"20%","label":"were promised a follow-up, no decision","src":"S1"},"n_priceno_pct":{"v":"13%","label":"said no on price after the offer","src":"S1"},"n_days":{"v":"9","label":"median days from that call to the close","src":"S1"},"n_noredial_pct":{"v":"46%","label":"of No Response leads with a 2+ minute call were not dialed again after it","src":"S1"},"lr_nr_match":{"v":"9%","label":"No Response matched how the call ended","src":"S1"},"call_noask_nr":{"v":"41%","label":"No Response calls that could have booked with no specific booking ask","src":"S1"},"call_noask_won":{"v":"17%","label":"won calls with no specific booking ask","src":"S1"},"call_price_nr":{"v":"78%","label":"No Response calls that could have booked where a price was given","src":"S1"},"call_price_won":{"v":"81%","label":"won calls where a price was given","src":"S1"},"call_family_nr":{"v":"38%","label":"No Response calls that could have booked where a spouse or family member was part of the decision","src":"S1"},"call_family_won":{"v":"23%","label":"won calls where a spouse or family member was part of the decision","src":"S1"},"b_nr_closed":{"v":"72","label":"Clinic B No Response closures","src":"S1"},"b_nr_2min":{"v":"51 (71%)","label":"Clinic B No Response closures with a 2+ minute call","src":"S1"},"b_nr_open":{"v":"67%","label":"of Clinic B calls read ended with no decision","src":"S1"},"b_nr_noredial":{"v":"41%","label":"of Clinic B No Response leads with a 2+ minute call were not dialed again after it","src":"S1"},"c_nr_closed":{"v":"44","label":"Clinic C No Response closures","src":"S1"},"c_nr_2min":{"v":"27 (61%)","label":"Clinic C No Response closures with a 2+ minute call","src":"S1"},"c_nr_open":{"v":"63%","label":"of Clinic C calls read ended with no decision","src":"S1"},"c_nr_noredial":{"v":"37%","label":"of Clinic C No Response leads with a 2+ minute call were not dialed again after it","src":"S1"},"a_nr_closed":{"v":"31","label":"Clinic A No Response closures","src":"S1"},"a_nr_2min":{"v":"18 (58%)","label":"Clinic A No Response closures with a 2+ minute call","src":"S1"},"a_nr_noredial":{"v":"33%","label":"of Clinic A No Response leads with a 2+ minute call were not dialed again after it","src":"S1"},"a_leads":{"v":"180","label":"Clinic A leads created in the last 60 days","src":"S2"},"a_spam":{"v":"19","label":"carried a spam stage or tag","src":"S2"},"a_reach":{"v":"81 of 180 (45%)","label":"leads that reached a 2+ minute conversation","src":"S2"},"a_real":{"v":"76","label":"prospects had a real conversation of 2+ minutes (one phone number each)","src":"S2"},"a_booked":{"v":"31 (41%)","label":"booked","src":"S2"},"a_booked_early":{"v":"17 of 35 (49%)","label":"booked, first 30 days","src":"S2"},"a_booked_late":{"v":"14 of 41 (34%)","label":"booked, last 30 days","src":"S2"},"a_cost_up":{"v":"52 of 76 (68%)","label":"prospects with a real conversation got as far as cost (an insurance question counts)","src":"S2"},"a_dollar":{"v":"43 of 76 (57%)","label":"heard an actual dollar figure from the rep","src":"S2"},"a_cost_reason":{"v":"14 of 45","label":"who did not book, cost was the reason","src":"S2"},"a_cost_ins":{"v":"5 of 14","label":"of those, insurance also came up","src":"S2"},"a_visit_quotes":{"v":"9 quoted, 4 booked","label":"$366 physician first visit","src":"S2"},"a_prog_consult":{"v":"$152 to 14 prospects, $124 to 4","label":"peptide consult quoted at two prices","src":"S2"},"a_prog_monthly":{"v":"$232 to 12 prospects, $184 to 3","label":"monthly program quoted at two prices","src":"S2"},"a_dial_hour":{"v":"38%","label":"of 50 form leads dialed within an hour","src":"S3"},"a_dial_median":{"v":"about 3 hours","label":"median wait for a first dial","src":"S3"},"a_win_click":{"v":"15 of 96","label":"Google click-ID leads won","src":"S4"},"a_win_other":{"v":"52 of 205","label":"other leads won","src":"S4"},"a_win_click_6m":{"v":"27 of 190","label":"Google click-ID leads won, last 6 months","src":"S4"},"a_np_m1":{"v":"18","label":"new patients, month 1","src":"S5"},"a_np_m2":{"v":"21","label":"new patients, month 2","src":"S5"},"a_np_m3":{"v":"17","label":"new patients, month 3","src":"S5"},"a_np_m4":{"v":"23","label":"new patients, month 4","src":"S5"},"a_np_m5":{"v":"26","label":"new patients, month 5 (includes bookings to month end)","src":"S5"},"b_win_early":{"v":"49 of 128 (38%)","label":"Clinic B ad leads won, months 1 to 3","src":"S6"},"b_win_late":{"v":"34 of 92 (37%)","label":"Clinic B ad leads won, months 4 to 5 (some leads are still open, so this rate is provisional and may rise as they resolve)","src":"S6"},"b_opps":{"v":"58, 37, 33, 49, 43","label":"Clinic B ad-lead opportunities, months 1 to 5","src":"S6"},"b_np":{"v":"66, 52, 47, 55, 59","label":"Clinic B new patients, months 1 to 5","src":"S6"},"b_unans":{"v":"17%, 24%, 19%","label":"Clinic B office line calls unanswered in open hours, months 3 to 5","src":"S6"},"c_leads":{"v":"29, 41, 36, 38, 44","label":"Clinic C ad-tagged leads, months 1 to 5","src":"S7"},"c_np":{"v":"45, 47, 44, 52, 55","label":"Clinic C new patients, months 1 to 5","src":"S7"},"c_unans":{"v":"9%","label":"Clinic C open-hours inbound calls unanswered, last month","src":"S7"},"c_open_opps":{"v":"12","label":"Clinic C ad-tagged leads from the last two months are still open","src":"S7"},"s_likely":{"v":"85","label":"spam-tagged leads looked like likely patients when their calls were read","src":"S8"},"s_still":{"v":"31","label":"of them were still filed as spam a week later","src":"S8"},"a_never30":{"v":"48","label":"leads had calls, but none of 30 seconds or more","src":"S2"},"a_conn":{"v":"159","label":"lead phone numbers with any connected call (the phone system counts a voicemail drop as connected)","src":"S2"},"a_close_conn":{"v":"31 of 159 (19%)","label":"booked, out of lead phone numbers with any connected call (voicemail drops included)","src":"S2"},"a_won_opps":{"v":"48 of 180 (27%)","label":"leads created in the last 60 days marked won in the CRM","src":"S2"},"a_raised_rep":{"v":"17","label":"times the rep raised cost first","src":"S2"},"a_raised_caller":{"v":"35","label":"times the caller raised cost first","src":"S2"},"a_ins_open":{"v":"9 of 35","label":"callers who raised cost opened with insurance","src":"S2"},"a_cost_stated":{"v":"8 stated, 6 evident","label":"how cost showed up as the reason","src":"S2"},"a_first_hour":{"v":"$212, with $48 taken at booking","label":"provider first visit, as quoted","src":"S2"},"a_first_hour_heard":{"v":"about 40 heard it, 22 heard the deposit","label":"how often the first-visit price was quoted","src":"S2"},"a_prog_starter":{"v":"$172 up front, then $84 a month","label":"testosterone starter, as quoted","src":"S2"},"a_topic_3":{"v":"10","label":"asked about testosterone or TRT","src":"S2"},"a_topic_4":{"v":"24","label":"asked about weight loss","src":"S2"},"a_topic_1":{"v":"21","label":"asked about peptides","src":"S2"},"a_topic_5":{"v":"16","label":"wanted services the clinic does not offer","src":"S2"},"a_topic_2":{"v":"5","label":"asked about hair restoration","src":"S2"},"a_spamtag_real":{"v":"6","label":"real prospects carried a spam tag","src":"S2"},"a_cancelled":{"v":"8","label":"visits booked on a call were cancelled later","src":"S2"},"a_noprice_n":{"v":"33","label":"never heard a dollar figure","src":"S2"},"a_np_ins":{"v":"5","label":"ended right after the answer that the clinic does not take insurance","src":"S2"},"a_np_fit":{"v":"24","label":"wanted a service the clinic does not offer, were not a clinical fit, or were out of area","src":"S2"},"a_np_coord":{"v":"4","label":"had price put off to a free coordinator call","src":"S2"},"a_conn_vm":{"v":"10","label":"only ever reached voicemail or call screening","src":"S2"},"a_conn_no30":{"v":"35","label":"never had a call of 30 seconds or more","src":"S2"},"a_nocall":{"v":"3","label":"leads had no call on the phone system at all","src":"S2"},"n_info_pct":{"v":"15%","label":"wanted information only, no decision","src":"S1"},"lr_price_match":{"v":"6 of 22","label":"Price objection matched the call","src":"S1"},"lr_notint_match":{"v":"6 of 14","label":"Not interested matched the call","src":"S1"},"lr_time_match":{"v":"12 of 19","label":"Needs time matched the call","src":"S1"}}}</script>
+<script id="sample" type="application/json">
+{
+ "rep_me": "Rep 2",
+ "target": "15 min",
+ "leads": [
+  {
+   "id": "S-2231",
+   "program": "Peptide program",
+   "clinic": "Clinic B",
+   "source": "Web form",
+   "rep": "Rep 2",
+   "group": "new",
+   "wait": 4
+  },
+  {
+   "id": "S-2230",
+   "program": "Weight program",
+   "clinic": "Clinic A",
+   "source": "Missed ad call",
+   "rep": "Rep 5",
+   "group": "new",
+   "wait": 11
+  },
+  {
+   "id": "S-2228",
+   "program": "Testosterone program",
+   "clinic": "Clinic A",
+   "source": "Chat request",
+   "rep": "Rep 2",
+   "group": "new",
+   "wait": 27
+  },
+  {
+   "id": "S-2225",
+   "program": "Hormone program",
+   "clinic": "Clinic C",
+   "source": "Web form",
+   "rep": "Rep 1",
+   "group": "new",
+   "wait": 43
+  },
+  {
+   "id": "S-2214",
+   "program": "Weight program",
+   "clinic": "Clinic C",
+   "source": "Web form",
+   "rep": "Rep 2",
+   "group": "flag",
+   "why": "Closed as No Response after a 6-minute conversation"
+  },
+  {
+   "id": "S-2209",
+   "program": "Peptide program",
+   "clinic": "Clinic A",
+   "source": "Ad call",
+   "rep": "Rep 2",
+   "group": "flag",
+   "why": "Closed as Price objection, but the caller said the price was fine"
+  },
+  {
+   "id": "S-2160",
+   "program": "Peptide program",
+   "clinic": "Clinic C",
+   "source": "Ad call",
+   "rep": "Rep 2",
+   "group": "due",
+   "next": "Day 5: second call and a text"
+  },
+  {
+   "id": "S-2142",
+   "program": "Hormone program",
+   "clinic": "Clinic B",
+   "source": "Web form",
+   "rep": "Rep 2",
+   "group": "due",
+   "next": "Day 10: final call before closing"
+  },
+  {
+   "id": "S-2201",
+   "program": "Testosterone program",
+   "clinic": "Clinic A",
+   "source": "Calendar request",
+   "rep": "Rep 3",
+   "group": "due",
+   "next": "Day 2: call at lunchtime, as asked"
+  },
+  {
+   "id": "S-2199",
+   "program": "Weight program",
+   "clinic": "Clinic B",
+   "source": "Web form",
+   "rep": "Rep 6",
+   "group": "due",
+   "next": "Day 2: call with the weekend opening times"
+  },
+  {
+   "id": "S-2198",
+   "program": "Hormone program",
+   "clinic": "Clinic A",
+   "source": "Ad call",
+   "rep": "Rep 5",
+   "group": "due",
+   "overdue": true,
+   "next": "Day 2: call back, due yesterday"
+  },
+  {
+   "id": "S-2157",
+   "program": "Weight program",
+   "clinic": "Clinic C",
+   "source": "Chat request",
+   "rep": "Rep 2",
+   "group": "due",
+   "overdue": true,
+   "next": "Day 5: call and text, due three days ago"
+  },
+  {
+   "id": "S-2203",
+   "program": "Testosterone program",
+   "clinic": "Clinic B",
+   "source": "Ad call",
+   "rep": "Rep 6",
+   "group": "flag",
+   "why": "Tagged Spam after a real inquiry about Saturday appointments"
+  },
+  {
+   "id": "S-2187",
+   "program": "Hormone program",
+   "clinic": "Clinic A",
+   "source": "Calendar request",
+   "rep": "Rep 4",
+   "group": "flag",
+   "why": "Closed as Not interested after booking on the call, then cancelling"
+  },
+  {
+   "id": "S-2171",
+   "program": "Testosterone program",
+   "clinic": "Clinic C",
+   "source": "Chat request",
+   "rep": "Rep 1",
+   "group": "flag",
+   "why": "Closed as No Response; the promised evening call never happened"
+  },
+  {
+   "id": "S-2196",
+   "program": "Weight program",
+   "clinic": "Clinic A",
+   "source": "Web form",
+   "rep": "Rep 5",
+   "group": "done"
+  }
+ ],
+ "calls": {
+  "S-2214": {
+   "when": "Monday, 4:20 pm",
+   "len": "6 min",
+   "dir": "Inbound",
+   "score": "5 / 10",
+   "moments": [
+    [
+     "0:25",
+     "Asked what the weight program includes"
+    ],
+    [
+     "1:50",
+     "Rep explained the plan"
+    ],
+    [
+     "3:05",
+     "First-visit price quoted"
+    ],
+    [
+     "4:30",
+     "Traveling until the weekend"
+    ],
+    [
+     "5:40",
+     "Rep left it to the caller to call back"
+    ]
+   ],
+   "checks": [
+    [
+     "Reached",
+     "Yes, two-way conversation",
+     "ok"
+    ],
+    [
+     "Fit",
+     "Good fit",
+     "ok"
+    ],
+    [
+     "Price",
+     "Quoted from the price list",
+     "ok"
+    ],
+    [
+     "Insurance",
+     "Not raised",
+     "plain"
+    ],
+    [
+     "Booking ask",
+     "No specific time offered",
+     "warn"
+    ],
+    [
+     "Objection",
+     "Away this week",
+     "plain"
+    ],
+    [
+     "Next step",
+     "Left to the caller",
+     "warn"
+    ]
+   ],
+   "logged": "No Response",
+   "shows": "Not now: traveling until the weekend",
+   "match": false,
+   "fix": "Needs time",
+   "coach": "When a caller is away, book a time for after they are back. Don’t leave it to them to call.",
+   "note": "6-minute real conversation. Logged as No Response; the call shows Not now (away until the weekend). Suggested label: Needs time. No specific time was offered.",
+   "task": "Call back today and offer two times for next week"
+  },
+  "S-2209": {
+   "when": "Tuesday, 5:35 pm",
+   "len": "11 min",
+   "dir": "Outbound",
+   "score": "6 / 10",
+   "moments": [
+    [
+     "1:20",
+     "Asked how the program works"
+    ],
+    [
+     "3:45",
+     "Consult price quoted"
+    ],
+    [
+     "6:10",
+     "Said the price was fine"
+    ],
+    [
+     "8:30",
+     "Wants to read reviews first"
+    ],
+    [
+     "10:20",
+     "Rep offered to send details"
+    ]
+   ],
+   "checks": [
+    [
+     "Reached",
+     "Yes, two-way conversation",
+     "ok"
+    ],
+    [
+     "Fit",
+     "Good fit",
+     "ok"
+    ],
+    [
+     "Price",
+     "Quoted, but differs from other reps",
+     "warn"
+    ],
+    [
+     "Insurance",
+     "Not raised",
+     "plain"
+    ],
+    [
+     "Booking ask",
+     "General offer, no time",
+     "warn"
+    ],
+    [
+     "Objection",
+     "Wants to read reviews",
+     "plain"
+    ],
+    [
+     "Next step",
+     "Details to be sent",
+     "plain"
+    ]
+   ],
+   "logged": "Price objection",
+   "shows": "Not now: wants to read reviews first. Said the price was fine",
+   "match": false,
+   "fix": "Needs time",
+   "coach": "Quote the price on the sheet, and agree a day to speak again before the call ends.",
+   "note": "11-minute real conversation. Logged as Price objection, but the caller said the price was fine. The consult was quoted at a different price from other reps. Suggested label: Needs time.",
+   "task": "Call back with the agreed price and offer two consult times"
+  },
+  "S-2203": {
+   "when": "Wednesday, 12:50 pm",
+   "len": "3 min",
+   "dir": "Inbound",
+   "score": "6 / 10",
+   "moments": [
+    [
+     "0:15",
+     "Asked about Saturday appointments"
+    ],
+    [
+     "1:05",
+     "Asked which clinic is closest"
+    ],
+    [
+     "1:50",
+     "First-visit price quoted"
+    ],
+    [
+     "2:40",
+     "Had to go; asked for a call after work"
+    ]
+   ],
+   "checks": [
+    [
+     "Reached",
+     "Yes, two-way conversation",
+     "ok"
+    ],
+    [
+     "Fit",
+     "Good fit",
+     "ok"
+    ],
+    [
+     "Price",
+     "Quoted from the price list",
+     "ok"
+    ],
+    [
+     "Insurance",
+     "Not raised",
+     "plain"
+    ],
+    [
+     "Booking ask",
+     "General offer, no time",
+     "warn"
+    ],
+    [
+     "Objection",
+     "Short of time",
+     "plain"
+    ],
+    [
+     "Next step",
+     "Call back requested",
+     "plain"
+    ]
+   ],
+   "logged": "Spam",
+   "shows": "Real inquiry about Saturday appointments",
+   "match": false,
+   "fix": "Needs time",
+   "coach": "A caller asking about opening days is a lead, not spam. Offer a Saturday time while they are on the line.",
+   "note": "3-minute real conversation about a Saturday visit. Tagged Spam. Suggested label: Needs time. Next step: call back after work today.",
+   "task": "Call back after 5:00 pm today"
+  },
+  "S-2187": {
+   "when": "Last Wednesday, 10:30 am",
+   "len": "10 min",
+   "dir": "Inbound",
+   "score": "8 / 10",
+   "moments": [
+    [
+     "0:50",
+     "Asked how long the first visit takes"
+    ],
+    [
+     "2:40",
+     "Price and what is included explained"
+    ],
+    [
+     "5:15",
+     "Rep offered Monday or Friday morning"
+    ],
+    [
+     "6:30",
+     "Booked Friday"
+    ],
+    [
+     "9:10",
+     "Asked for directions"
+    ]
+   ],
+   "checks": [
+    [
+     "Reached",
+     "Yes, two-way conversation",
+     "ok"
+    ],
+    [
+     "Fit",
+     "Good fit",
+     "ok"
+    ],
+    [
+     "Price",
+     "Quoted from the price list",
+     "ok"
+    ],
+    [
+     "Insurance",
+     "Not raised",
+     "plain"
+    ],
+    [
+     "Booking ask",
+     "Two specific times offered",
+     "ok"
+    ],
+    [
+     "Objection",
+     "None heard",
+     "ok"
+    ],
+    [
+     "Next step",
+     "Booked, later cancelled",
+     "warn"
+    ]
+   ],
+   "logged": "Not interested",
+   "shows": "Booked on the call, then cancelled",
+   "match": false,
+   "fix": "Needs time",
+   "coach": "A cancelled booking is not a no. Call the same day and offer a new time.",
+   "note": "10-minute call that ended in a booking, which was cancelled the day before. Logged as Not interested. Suggested label: Needs time. Next step: offer a new time.",
+   "task": "Call today and offer a new time"
+  },
+  "S-2171": {
+   "when": "Nine days ago",
+   "len": "4 min",
+   "dir": "Outbound",
+   "score": "4 / 10",
+   "moments": [
+    [
+     "0:20",
+     "At work and short of time"
+    ],
+    [
+     "1:10",
+     "Asked what the first visit costs"
+    ],
+    [
+     "2:15",
+     "First-visit price quoted"
+    ],
+    [
+     "3:30",
+     "Rep promised to call that evening"
+    ]
+   ],
+   "checks": [
+    [
+     "Reached",
+     "Yes, two-way conversation",
+     "ok"
+    ],
+    [
+     "Fit",
+     "Good fit",
+     "ok"
+    ],
+    [
+     "Price",
+     "Quoted from the price list",
+     "ok"
+    ],
+    [
+     "Insurance",
+     "Not raised",
+     "plain"
+    ],
+    [
+     "Booking ask",
+     "No specific time offered",
+     "warn"
+    ],
+    [
+     "Objection",
+     "Could not talk for long",
+     "plain"
+    ],
+    [
+     "Next step",
+     "Evening call promised, not made",
+     "warn"
+    ]
+   ],
+   "logged": "No Response",
+   "shows": "Follow-up promised: the evening call has not happened",
+   "match": false,
+   "fix": "Needs time",
+   "coach": "Put the promised call on the calendar before hanging up, and offer a time to book when you make it.",
+   "note": "4-minute real conversation. The rep promised to call that evening; no later call is on record. Logged as No Response. Suggested label: Needs time. Next step: call back today.",
+   "task": "Call back this evening, as promised"
+  },
+  "S-2196": {
+   "when": "Last Thursday, 1:05 pm",
+   "len": "8 min",
+   "dir": "Inbound",
+   "score": "9 / 10",
+   "moments": [
+    [
+     "0:40",
+     "Asked what happens after the first visit"
+    ],
+    [
+     "2:20",
+     "Price and what is included explained"
+    ],
+    [
+     "3:50",
+     "Worried about taking time off work"
+    ],
+    [
+     "5:30",
+     "Rep offered 7:30 am Tuesday or 5:45 pm Wednesday"
+    ],
+    [
+     "7:10",
+     "Booked Wednesday"
+    ]
+   ],
+   "checks": [
+    [
+     "Reached",
+     "Yes, two-way conversation",
+     "ok"
+    ],
+    [
+     "Fit",
+     "Good fit",
+     "ok"
+    ],
+    [
+     "Price",
+     "Quoted from the price list",
+     "ok"
+    ],
+    [
+     "Insurance",
+     "Not raised",
+     "plain"
+    ],
+    [
+     "Booking ask",
+     "Two specific times offered",
+     "ok"
+    ],
+    [
+     "Objection",
+     "Time off work: solved",
+     "ok"
+    ],
+    [
+     "Next step",
+     "Booked",
+     "ok"
+    ]
+   ],
+   "logged": "Won",
+   "shows": "Booked on the call",
+   "match": true,
+   "fix": "",
+   "coach": "Use as a model call: price answered plainly, the worry about time off solved, two specific times offered.",
+   "note": "8-minute real conversation, booked on the call. Label matches. Picked as a call to copy in the weekly review.",
+   "task": "None: booked"
+  }
+ },
+ "flags": [
+  {
+   "id": "S-2214",
+   "logged": "No Response",
+   "shows": "Not now: traveling until the weekend",
+   "fix": "Needs time",
+   "next": "Call back today with two times for next week",
+   "rep": "Rep 2"
+  },
+  {
+   "id": "S-2209",
+   "logged": "Price objection",
+   "shows": "Not now: wants to read reviews first. Said the price was fine",
+   "fix": "Needs time",
+   "next": "Call back with the agreed price",
+   "rep": "Rep 2"
+  },
+  {
+   "id": "S-2203",
+   "logged": "Spam",
+   "shows": "Real inquiry about Saturday appointments",
+   "fix": "Needs time",
+   "next": "Call back after work today",
+   "rep": "Rep 6"
+  },
+  {
+   "id": "S-2187",
+   "logged": "Not interested",
+   "shows": "Booked on the call, then cancelled",
+   "fix": "Needs time",
+   "next": "Offer a new time",
+   "rep": "Rep 4"
+  },
+  {
+   "id": "S-2171",
+   "logged": "No Response",
+   "shows": "Follow-up promised: the evening call has not happened",
+   "fix": "Needs time",
+   "next": "Make the promised evening call",
+   "rep": "Rep 1"
+  }
+ ],
+ "reps": [
+  {
+   "rep": "Rep 1",
+   "leads": "26",
+   "dial": "31%",
+   "reach": "48%",
+   "ask": "52%",
+   "labels": "84%",
+   "fup": "72%",
+   "q": "6.1"
+  },
+  {
+   "rep": "Rep 2",
+   "leads": "33",
+   "dial": "24%",
+   "reach": "44%",
+   "ask": "45%",
+   "labels": "74%",
+   "fup": "61%",
+   "q": "5.6"
+  },
+  {
+   "rep": "Rep 3",
+   "leads": "29",
+   "dial": "44%",
+   "reach": "58%",
+   "ask": "69%",
+   "labels": "97%",
+   "fup": "88%",
+   "q": "7.8"
+  },
+  {
+   "rep": "Rep 4",
+   "leads": "38",
+   "dial": "34%",
+   "reach": "51%",
+   "ask": "55%",
+   "labels": "82%",
+   "fup": "70%",
+   "q": "6.4"
+  },
+  {
+   "rep": "Rep 5",
+   "leads": "21",
+   "dial": "52%",
+   "reach": "65%",
+   "ask": "77%",
+   "labels": "96%",
+   "fup": "93%",
+   "q": "8.2"
+  },
+  {
+   "rep": "Rep 6",
+   "leads": "25",
+   "dial": "27%",
+   "reach": "46%",
+   "ask": "49%",
+   "labels": "86%",
+   "fup": "67%",
+   "q": "5.9"
+  }
+ ],
+ "review": [
+  {
+   "kind": "Copy",
+   "id": "S-2196",
+   "why": "Price answered plainly, the worry about time off work solved, two specific times offered. Booked."
+  },
+  {
+   "kind": "Coach",
+   "id": "S-2214",
+   "why": "A good-fit 6-minute conversation with no specific time offered, then closed as No Response."
+  }
+ ],
+ "home": [
+  [
+   "No Response",
+   "Not now: traveling until the weekend",
+   "warn"
+  ],
+  [
+   "Price objection",
+   "Wants to read reviews first; said the price was fine",
+   "warn"
+  ],
+  [
+   "Won",
+   "Booked on the call",
+   "ok"
+  ],
+  [
+   "Spam",
+   "Real inquiry about Saturday appointments",
+   "warn"
+  ]
+ ]
+}
+</script>
+<script>
+{
+const ALL = JSON.parse(document.getElementById('facts').textContent);
+const FACTS = ALL.FACTS, SOURCES = ALL.SOURCES;
+const S = JSON.parse(document.getElementById('sample').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st = {seat:null, step:0, mode:'team', lead:'S-2214', clinic:'ca', flags:{'S-2214':'back'}, why:{}, was:{}, answer:null};
+const loadedAt = Date.now();
+
+/* ---------- fact renderers: the only way a sample figure reaches the page ---------- */
+const F = id => FACTS[id] ? `<b class="f${FACTS[id].v.length > 18 ? ' long' : ''}" data-f="${id}" data-fk="v">${esc(FACTS[id].v)}</b>` : '';
+const FL = id => FACTS[id] ? `<span class="mute" data-f="${id}" data-fk="l">${esc(FACTS[id].label)}</span>` : '';
+const parts = id => FACTS[id].v.split(',').map(x => x.trim());
+function ratio(id, part){
+  const v = part == null ? FACTS[id].v : parts(id)[part];
+  let m = v.match(/(\d[\d,]*)\s+of\s+(\d[\d,]*)/);
+  if (m) return +m[1].replace(/,/g,'') / +m[2].replace(/,/g,'');
+  m = v.match(/(\d+(?:\.\d+)?)%/);
+  if (m) return +m[1] / 100;
+  return null;
+}
+function amount(id, part){ const v = part == null ? FACTS[id].v : parts(id)[part]; const m = v.match(/\d[\d,]*(?:\.\d+)?/); return m ? +m[0].replace(/,/g,'') : 0; }
+const pct = x => Math.max(1, Math.min(100, Math.round(x * 100)));
+function factBars(rows, opt){
+  /* rows: [title, id, mode] ; mode 'r' = ratio of the value, 'a' = amount against the largest amount in the set */
+  const amts = rows.map(r => r[2] === 'a' ? amount(r[1]) : 0), mx = Math.max(1, ...amts);
+  return `<div class="bars">${rows.map((r, i) => { const w = r[2] === 'a' ? pct(amts[i] / mx) : pct(ratio(r[1]) || 0);
+    return `<div class="brow"><span>${r[0]}</span><div class="bar${opt === 'o' ? ' o' : ''}"><i data-bar="${r[1]}" data-mode="${r[2]}" data-set="${esc(rows.map(x => x[1]).join(' '))}" style="width:${w}%"></i></div>${F(r[1])}</div>`; }).join('')}</div>`;
+}
+function factSeries(id, labels){
+  const ps = parts(id), nums = ps.map((_, i) => amount(id, i)), mx = Math.max(1, ...nums);
+  return `<div class="bars">${ps.map((p, i) => `<div class="brow"><span>${esc(labels[i])}</span><div class="bar"><i data-bar="${id}:${i}" data-mode="s" style="width:${pct(nums[i] / mx)}%"></i></div><b class="f" data-f="${id}" data-fk="p:${i}">${esc(p)}</b></div>`).join('')}</div>`;
+}
+const chip = src => `<button type="button" class="chip" data-act="src" data-src="${src}">Sample data · ${esc(SOURCES[src].window)}</button>`;
+const chips = (...srcs) => `<div class="srcrow">${srcs.map(chip).join('')}</div>`;
+const tagS = '<span class="tag">Sample</span>';
+const li = (id, pre) => `<li>${pre ? pre + ' ' : ''}${F(id)} ${FL(id)}</li>`;
+
+/* ---------- provenance self-test (run on any screen) ---------- */
+function expectedWidth(el){
+  const key = el.dataset.bar, mode = el.dataset.mode;
+  if (mode === 's'){ const [id, i] = key.split(':'); const nums = parts(id).map((_, k) => amount(id, k)); return pct(nums[+i] / Math.max(1, ...nums)); }
+  if (mode === 'a'){ const set = el.dataset.set.split(' '); const mx = Math.max(1, ...set.map(x => amount(x))); return pct(amount(key) / mx); }
+  return pct(ratio(key) || 0);
+}
+function provenanceCheck(){
+  const bad = [];
+  const view = document.querySelector('.view:not([hidden])') || document.body;
+  view.querySelectorAll('[data-f]').forEach(el => {
+    const id = el.dataset.f, k = el.dataset.fk || 'v', f = FACTS[id];
+    if (!f){ bad.push('unknown fact ' + id); return; }
+    const want = k === 'v' ? f.v : k === 'l' ? f.label : k.startsWith('p:') ? parts(id)[+k.slice(2)] : null;
+    if (el.textContent !== want) bad.push(`fact ${id} shows "${el.textContent}" not "${want}"`);
+    if (el.closest('.sample')) bad.push(`fact ${id} inside a sample block`);
+  });
+  view.querySelectorAll('[data-bar]').forEach(el => {
+    const ws = el.style.width; if (!/^\d+(\.\d+)?%$/.test(ws)){ bad.push(`bar ${el.dataset.bar} width "${ws}" is missing or not a percentage`); return; }
+    const w = parseFloat(ws), e = expectedWidth(el);
+    if (Math.abs(w - e) > 0.5) bad.push(`bar ${el.dataset.bar} width ${w} not ${e}`);
+    if (el.closest('.sample')) bad.push(`fact bar ${el.dataset.bar} inside a sample block`);
+  });
+  view.querySelectorAll('.sample').forEach(el => {
+    const first = el.firstElementChild;
+    if (!first || !first.classList.contains('tag') || first.textContent !== 'Sample' || first.offsetParent === null) bad.push('sample block without a visible Sample tag: ' + (el.id || el.className));
+  });
+  const MO = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+  const OKTOK = new RegExp(`[25]\\+\\s*minutes?|day 2, 5 and 10|60 days|60-day|30-second|30 seconds|\\b\\d{1,2} ${MO}\\b|\\b20\\d\\d\\b|Week 1|\\bmonths? \\d( to \\d)?\\b|90 days|90-day|6 months`, 'gi');
+  const walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())){
+    if (!/\d/.test(n.nodeValue.replace(OKTOK, ''))) continue;
+    const p = n.parentElement;
+    if (p.closest('[data-f],.sample,[data-src],[data-ok],script,style,textarea')) continue;
+    bad.push('loose digits: ' + n.nodeValue.trim().slice(0, 60));
+  }
+  return bad;
+}
+window.provenanceCheck = provenanceCheck;
+
+/* ---------- questions and answers ---------- */
+const PERIOD = /\b(days?|weeks?|weekends?|months?|quarters?|years?|yesterday|today|tonight|ytd|q[1-4]|jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?|20\d\d)\b|\b(for|during|of|since|until|through|from|to|in|by|last|this)\s+may\b|\bmay\s*-|-\s*may\b|\bmay\s+20\d\d\b/;
+const WIN60 = ['the last 60 days','last 60 days','past 60 days','60 days','60-day','sixty days','the last two months','last two months','past two months','two months'];
+const WIN90 = ['the last 90 days','last 90 days','past 90 days','90 days','90-day'];
+const WIN6M = ['the last six months','last six months','six months','the last 6 months','last 6 months','6 months'];
+const CLINICS = ['clinic a','clinic b','clinic c'];
+const hasClinic = (t, c) => new RegExp('\\b' + c + 's?\\b').test(t);
+const Q = [
+ {id:'heroprice', seat:'Marketing lead', text:'Go back 60 days at Clinic A. How many calls that connected got as far as price, and what is our close rate?', kw:['price','close rate','connected','cost'], clinics:['clinic a'], need:true, allow:WIN60, scope:'Clinic A, last 60 days (sample)'},
+ {id:'prices', seat:'Marketing lead', text:'At Clinic A, are we quoting the same prices every time?', kw:['same price','quoting','quote','consistent','price list'], clinics:['clinic a'], need:true, allow:WIN60, scope:'Clinic A, last 60 days (sample)'},
+ {id:'whynot', seat:'Marketing lead', text:'At Clinic A, why didn’t callers book?', kw:['why','didn','not book','reason'], clinics:['clinic a'], need:true, allow:WIN60, scope:'Clinic A, last 60 days, with an all-clinics contrast (sample)'},
+ {id:'topics', seat:'Marketing lead', text:'At Clinic A, what are callers asking for, including things we don’t offer?', kw:['asking for','offer','services','topic','ask about'], clinics:['clinic a'], need:true, allow:WIN60, scope:'Clinic A, last 60 days (sample)'},
+ {id:'sources', seat:'Marketing lead', text:'At Clinic A, which leads were won more often: leads with a Google click ID, or all other leads?', kw:['click id','click','source','won more'], clinics:['clinic a'], need:true, allow:WIN90, scope:'Clinic A, last 90 days (sample)'},
+ {id:'spam', seat:'Marketing lead', text:'Which spam-tagged leads were real people?', kw:['spam'], clinics:['clinic a'], any:true, allow:WIN90.concat(WIN60), scope:'all clinics, last 90 days, and Clinic A, last 60 days (sample)'},
+ {id:'noresp', seat:'Sales head', text:'Which No Response closures had a real conversation?', kw:['no response'], any:true, clinics:[], allow:WIN6M, scope:'all clinics, last 6 months (sample)'},
+ {id:'lost', seat:'Sales head', text:'Does each lost reason match what the call shows?', kw:['lost reason','match what the call','label match','labels match','price objection','wrong label','wrong reason'], any:true, clinics:[], allow:WIN6M, scope:'all clinics, last 6 months (sample)'},
+ {id:'askrate', seat:'Sales head', text:'Which reps ask for a specific booking, and which don’t?', kw:['booking ask','specific booking','reps ask','ask to book','ask for a booking'], any:true, clinics:[], scope:'all clinics (sample)'},
+ {id:'dial', seat:'Sales head', text:'Who is waiting longest for a first dial right now?', kw:['first dial','waiting','speed to lead'], any:true, clinics:[], allow:['right now','today'], scope:'today’s leads, with a Clinic A check (sample)'},
+ {id:'follow', seat:'Sales head', text:'Which real conversations never got a follow-up call?', kw:['follow-up','follow up','followup','called again','dialled again','dialed again'], any:true, clinics:['clinic a','clinic b','clinic c'], allow:WIN6M, scope:'all clinics, last 6 months (sample)'},
+ {id:'down', seat:'Leadership', text:'Why are Clinic B’s new patients down?', kw:['down','why are','why is','dropped','falling','decline','are down','is down'], clinics:['clinic b'], need:true, allow:[], scope:'Clinic B, last five months (sample)'},
+ {id:'themes', seat:'Leadership', text:'What themes keep coming up on calls?', kw:['theme','coming up','keep coming'], any:true, clinics:['clinic a'], allow:WIN6M, scope:'all clinics, last 6 months, and Clinic A, last 60 days (sample)'},
+ {id:'unans', seat:'Leadership', text:'How many calls go unanswered in open hours at Clinic B and Clinic C?', kw:['unanswered','missed call','not answered','open hours'], clinics:['clinic b','clinic c'], need:true, allow:['the last three months','last three months','last month','recent months'], scope:'Clinic B and Clinic C, recent months (sample)'}
+];
+const qById = id => Q.find(q => q.id === id);
+const link = (v, t, c) => c ? `<a href="#${v}" data-act="clinic" data-c="${c}">${t}</a>` : `<a href="#${v}">${t}</a>`;
+const META = {
+ heroprice:{how:'A real conversation is a call of 2+ minutes with a new prospect, and each prospect is one phone number. An insurance question counts as cost coming up; the stricter test is whether the rep said an actual dollar figure. The three close rates use three different bases, so they are shown side by side.', v:'price', t:'Open the full price page', f:['prices','whynot']},
+ prices:{how:'Every dollar figure a rep said on a real conversation was matched to the item it was quoted for, and counted by prospect.', v:'price', t:'Open the full price page', f:['heroprice','whynot']},
+ whynot:{how:'Each real conversation that did not end in a booking was coded for the reason the call showed. Cost counts when the caller said so, or when the call ended right at the price or insurance answer.', v:'price', t:'Open the price page', f:['prices','topics']},
+ topics:{how:'Each prospect with a real conversation was counted once, by what they asked about first. The bars show the five largest groups; services the clinic does not offer have their own bar.', v:'price', t:'Open the price page', f:['whynot','sources']},
+ sources:{how:'Wins are CRM opportunities marked won, split by whether the lead carried a Google click ID. Calls from ads carry no click ID, so they sit in “all other leads”.', v:'clinics', c:'ca', t:'See Clinic A from lead to booking', f:['spam','heroprice']},
+ spam:{how:'Spam-tagged leads were read against their calls. A lead counts as a likely patient when the call shows a real inquiry about a service.', v:'labels', t:'Open the label check', f:['lost','noresp']},
+ noresp:{how:'Every lead closed as No Response was matched to its calls. For leads with a call of 2+ minutes, the calls were read and coded for how they ended.', v:'labels', t:'Open the label check to fix them', f:['follow','lost']},
+ lost:{how:'For each lost reason, a set of closed leads with real calls was read, and the reason was checked against how the call ended.', v:'labels', t:'Open the label check', f:['noresp','askrate']},
+ askrate:{how:'A specific booking ask is a named day or time, or an attempt to take a deposit. Won calls count as booked on the call, so they usually include an ask.', v:'reps', t:'Open the rep scorecard', f:['follow','dial']},
+ dial:{how:'The clock runs from the moment a lead arrives until the first outbound dial or an answered inbound call.', v:'leads', t:'Open today’s leads', f:['follow','askrate']},
+ follow:{how:'After a call of 2+ minutes, CloseBook looks for the next outbound call before the lead was closed.', v:'leads', t:'Open today’s leads', f:['noresp','dial']},
+ down:{how:'CloseBook answers from your calls, your CRM, your phone system and your practice system. Ad spend and campaign settings are outside this answer. The new-patient and ad-lead counts are separate series, so no conversion rate is drawn between them.', v:'clinics', c:'cb', t:'Open the Clinic B view', f:['unans','themes']},
+ themes:{how:'Each reviewed conversation was coded for how it ended and what the caller asked about. The themes are the most common codes.', v:'report', t:'Open the weekly report card', f:['unans','noresp']},
+ unans:{how:'Calls offered to each clinic line in open hours that nobody answered, from the phone system’s records. The office lines also carry calls from existing patients.', v:'clinics', c:'cb', t:'Open the Clinic B view', f:['themes','dial']}
+};
+const listFor = (title, ids, keepFixed) => leadLevel() ? `<div class="sample" style="margin-top:14px">${tagS}<h3>${title}</h3>${leadRows(currentLeads().filter(l => ids.includes(l.id) && l.group !== 'done' && (keepFixed || st.flags[l.id] !== 'fixed'))) || '<p>None left open.</p>'}</div>` : `<p class="note">The sales head’s view lists the leads. This seat sees counts only.</p>`;
+const A = {
+ heroprice: () => `<h2>At Clinic A, ${F('a_dollar')} prospects who had a real conversation heard an actual price, and ${F('a_booked')} booked on the call.</h2>
+  <ul class="facts">
+   <li>Counting an insurance question as cost, cost came up with ${F('a_cost_up')}.</li>
+   <li>Close rate on wider bases: ${F('a_close_conn')} ${FL('a_close_conn')}; ${F('a_won_opps')} ${FL('a_won_opps')}.</li>
+   <li>Who raised cost first: the rep ${F('a_raised_rep')} times, the caller ${F('a_raised_caller')} times; ${F('a_ins_open')} ${FL('a_ins_open')}.</li>
+   <li>Did not book because of cost: ${F('a_cost_reason')} (${F('a_cost_stated')}). Insurance came up in ${F('a_cost_ins')} of those cost cases.</li>
+   <li>By half: ${F('a_booked_early')} ${FL('a_booked_early')}, then ${F('a_booked_late')} ${FL('a_booked_late')}.</li>
+  </ul><p><b>What to change on the calls:</b> use one price sheet for every rep, have an answer ready on insurance, and offer two specific times before the call ends.</p>${chips('S2')}`,
+ prices: () => `<h2>Not always. At Clinic A most items had one price, but two items were each quoted at a second, lower price.</h2>
+  <ul class="facts"><li>Peptide consult, quoted at two prices: ${F('a_prog_consult')}.</li><li>Monthly program, quoted at two prices: ${F('a_prog_monthly')}.</li><li>Provider first visit: ${F('a_first_hour')}; ${F('a_first_hour_heard')}.</li><li>${FL('a_visit_quotes')}: ${F('a_visit_quotes')}.</li><li>Testosterone starter: ${F('a_prog_starter')}.</li></ul>${chips('S2')}`,
+ whynot: () => `<h2>At Clinic A, most callers who didn’t book wanted something the clinic doesn’t offer, or weren’t a fit. Cost was the next reason.</h2>
+  <ul class="facts"><li>${F('a_np_fit')} ${FL('a_np_fit')}.</li><li>Cost was the reason for ${F('a_cost_reason')} prospects who did not book (${F('a_cost_stated')}). Insurance came up in ${F('a_cost_ins')} of those cost cases.</li><li>Of the ${F('a_noprice_n')} who ${FL('a_noprice_n')}: ${F('a_np_ins')} ${FL('a_np_ins')}; ${F('a_np_fit')} ${FL('a_np_fit')}; ${F('a_np_coord')} ${FL('a_np_coord')}.</li></ul>${chips('S2')}
+  <h3 style="margin-top:16px">Across all clinics, won and No Response calls heard a price about as often. The booking ask is what differs.</h3>
+  <ul class="facts"><li>Price was given on ${F('call_price_nr')} of No Response calls that could have booked, and on ${F('call_price_won')} of won calls.</li><li>Only ${F('n_priceno_pct')} of reviewed No Response conversations ended with a no on price after the offer.</li><li>No specific booking ask: ${F('call_noask_nr')} of No Response calls that could have booked, against ${F('call_noask_won')} of won calls.</li><li>A partner or family member was part of the decision on ${F('call_family_nr')} of those No Response calls, against ${F('call_family_won')} of won calls.</li></ul>${chips('S1')}`,
+ topics: () => `<h2>At Clinic A, most prospects asked about services the clinic offers. Some wanted services it does not offer.</h2>
+  ${factBars([['Testosterone or TRT','a_topic_3','a'],['Weight loss','a_topic_4','a'],['Peptides','a_topic_1','a'],['Services not offered','a_topic_5','a'],['Hair restoration','a_topic_2','a']])}
+  <p class="note" style="margin-top:8px">Out of the ${F('a_real')} prospects who had a real conversation, each counted once.</p>${chips('S2')}`,
+ sources: () => `<h2>At Clinic A, leads with a Google click ID were won less often than all other leads.</h2>
+  ${factBars([['Leads with a Google click ID','a_win_click','r'],['All other leads','a_win_other','r']])}
+  <ul class="facts" style="margin-top:8px"><li>Over six months: ${F('a_win_click_6m')} leads with a Google click ID were won.</li></ul>
+  <p class="note">Wins are CRM wins. Calls from ads carry no click ID, so “all other leads” includes some ad calls. These are small numbers, so read them as a signal, not a firm rate.</p>${chips('S4')}`,
+ spam: () => `<h2>${F('s_likely')} spam-tagged leads looked like likely patients when their calls were read, and ${F('s_still')} of them were still filed as spam a week later.</h2>
+  <ul class="facts"><li>Clinic A: ${F('a_spamtag_real')} ${FL('a_spamtag_real')}.</li></ul>${chips('S8','S2')}${listFor('Still open: spam-tagged, but a real inquiry', ['S-2203'])}`,
+ noresp: () => `<h2>${F('n_2min_pct')} of leads closed as No Response had a 2+ minute call first, and ${F('n_real_pct')} of those reviewed were real two-way conversations.</h2>
+  <ul class="facts"><li>${F('n_closed')} leads were closed as No Response.</li><li>${F('n_2min')} of them had a call of 2+ minutes first, and ${F('n_5min_pct')} of all closures had a call of 5+ minutes.</li><li>${F('n_reviewed')} ${FL('n_reviewed')}.</li><li>${F('n_open_pct')} of the reviewed conversations ended with no decision.</li></ul>${chips('S1')}${listFor('Still open: closed as No Response after a real conversation', ['S-2214','S-2171'])}`,
+ lost: () => `<h2>Needs time matches the call most often. No Response rarely does.</h2>
+  ${factBars([['No Response','lr_nr_match','r'],['Not interested','lr_notint_match','r'],['Price objection','lr_price_match','r'],['Needs time','lr_time_match','r']], 'o')}
+  <p class="note" style="margin-top:8px">Share of reviewed calls where the logged reason matches how the call ended.</p>${chips('S1')}`,
+ askrate: () => `<h2>Across the group, won calls usually included a specific booking ask. No Response calls that could have booked missed the ask more than twice as often.</h2>
+  <ul class="facts"><li>No specific booking ask on ${F('call_noask_nr')} of No Response calls that could have booked.</li><li>Against ${F('call_noask_won')} of won calls.</li></ul>${chips('S1')}
+  ${leadLevel() ? `<div class="sample" style="margin-top:14px">${tagS}<h3>By rep, this week</h3>${repTable(['rep','ask','q'])}<p class="note" style="margin-top:8px">These columns show the share of each rep’s calls with an ask. The group figures above show the share without one.</p></div>` : '<p class="note">The sales head’s view shows this by rep. This seat sees the group figures only.</p>'}`,
+ dial: () => `<div class="sample">${tagS}<h3>Waiting for a first dial now, longest first</h3>${leadLevel() ? leadRows(currentLeads().filter(l => l.group === 'new').sort((a,b) => b.wait - a.wait)) : `<p>${currentLeads().filter(l => l.group === 'new').length} leads are waiting for a first dial.</p><p class="note">The sales head’s view lists the leads. This seat sees counts only.</p>`}</div>
+  <h3 style="margin-top:16px">Why the clock matters</h3><ul class="facts"><li>Clinic A: ${F('a_dial_hour')} ${FL('a_dial_hour')}; the median wait was ${F('a_dial_median')}.</li></ul>${chips('S3')}`,
+ follow: () => `<h2>${F('n_noredial_pct')} ${FL('n_noredial_pct')}.</h2>
+  <ul class="facts"><li>Across those leads, the median gap from that call to the close was ${F('n_days')} days.</li><li>On the same base: Clinic A ${F('a_nr_noredial')}, Clinic B ${F('b_nr_noredial')}, Clinic C ${F('c_nr_noredial')}.</li></ul>${chips('S1')}
+  ${listFor('Still open: a real conversation and no call since', ['S-2171'], true)}`,
+ down: () => `<h2>New patients at Clinic B dropped for two months and have partly come back. The dip came when fewer ad leads came in. The share of them won barely moved.</h2>
+  <ul class="facts"><li>Ad-lead opportunities by month, months 1 to 5: ${F('b_opps')}.</li><li>Ad leads won: ${F('b_win_early')} in months 1 to 3, and ${F('b_win_late')} in months 4 to 5. Some recent leads are still open, so the later rate may rise.</li><li>New patients by month, months 1 to 5: ${F('b_np')}.</li></ul>${chips('S6')}
+  <h3 style="margin-top:14px">What the calls add</h3><ul class="facts"><li>${F('b_nr_2min')} ${FL('b_nr_2min')}. ${F('b_nr_noredial')} ${FL('b_nr_noredial')}.</li><li>${F('b_nr_open')} ${FL('b_nr_open')}.</li></ul>${chips('S1')}`,
+ themes: () => `<h2>“Not now” is the most common ending on No Response calls. Price, insurance and partners come up again and again.</h2>
+  <ul class="facts"><li>${F('n_notnow_pct')} of reviewed No Response conversations ended in “not now”: thinking, timing, money or a partner.</li><li>${F('n_fup_pct')} ended with a follow-up promised and no decision.</li><li>A partner or family member was part of the decision on ${F('call_family_nr')} of No Response calls that could have booked, against ${F('call_family_won')} of won calls.</li></ul>${chips('S1')}
+  <ul class="facts" style="margin-top:10px"><li>Clinic A: cost came up with ${F('a_cost_up')} prospects who had a real conversation, and ${F('a_topic_5')} callers ${FL('a_topic_5')}.</li><li>Clinic A: ${F('a_ins_open')} ${FL('a_ins_open')}.</li></ul>${chips('S2')}`,
+ unans: () => `<h2>Clinic B’s office line misses more open-hours calls than Clinic C’s.</h2>
+  <ul class="facts"><li>Clinic B office line, months 3 to 5: ${F('b_unans')} unanswered.</li><li>Clinic C, last month: ${F('c_unans')} unanswered.</li></ul>${chips('S6','S7')}`
+};
+const KNOWN = new Set(['what','how','which','why','who','where','when','go','in','at','are','does','do','did','is','can','show','give','tell','list','compare','back','for','of','the','a','an','b','c','our','my','last','please','and','or','to','i','id','google','crm','closebook','no','response','needs','time','interested','not','now','trt','hsa','fsa','rep','reps','clinic','clinics','jan','feb','mar','apr','may','jun','jul','aug','sep','sept','oct','nov','dec','january','february','march','april','june','july','august','september','october','november','december']);
+Q.forEach(q => q.text.toLowerCase().replace(/[’']/g, '').split(/[^a-z]+/).forEach(w => { if (w) KNOWN.add(w); }));
+'find pull check get show see summarize summarise explain break count tell give list compare look what whats how hows which why who whos where when has have had is are was were will would should could can do does did any anyone all every each top most many much more less total number me us we they it this that these those there here from with without about over under between by on off up out into since during before after if then than so but yes ok okay hi hello hey thanks thank please just also and or not now the a an our my your their in at for of to as be been being im ive lets let need want like quick quickly again still only overall across per vs versus calls call leads lead new patient patients price prices pricing close rate rates booked booking bookings book conversation conversations rep reps sales team marketing clinic clinics spam label labels lost reason reasons won win wins quote quoted quotes quoting insurance cost costs first dial dials dialed follow followed followup theme themes unanswered missed open hours real response ad ads click source sources week weeks report card scorecard down day days month months year closures closure closed'.split(' ').forEach(w => KNOWN.add(w));
+'partner partners family spouse money timing thinking objection objections script scripts coaching quality score scores appointment appointments visit visits consult consults deposit deposits budget revenue each every other others both either neither them him her people person callers caller ask asked asking answer answers trend trends weekly monthly daily'.split(' ').forEach(w => KNOWN.add(w));
+const knownWord = w => KNOWN.has(w) || (w.endsWith('s') && KNOWN.has(w.slice(0, -1)));
+function unknownPlace(text){
+  /* a word after in/at/for/from/and/or/vs that is not a known term reads as a place the answer does not cover */
+  const low = text.toLowerCase().replace(/[’']/g, '');
+  const re = /\b(in|at|for|from|near|and|or|vs|versus|plus)\s+([a-z]+)/g;
+  let mm;
+  while ((mm = re.exec(low))){ if (!knownWord(mm[2])) return true; }
+  /* a capitalised word that is not a known term reads as a place or name the answer does not cover */
+  const words = text.replace(/[’']/g, '').split(/[^A-Za-z]+/);
+  return words.some(w => /^[A-Z]/.test(w) && !knownWord(w.toLowerCase()));
+}
+/* every word of a typed question must belong to the question it is matched to; otherwise CloseBook says it can't answer */
+const STOP = new Set('a an the at in of our we are is do does did to for and or on it its that this these those what whats how which who whos why when with i me us you please tell show give can could have has had been be was were so far there any from s over went actually actual really during currently recently get getting got'.split(' '));
+const ALSO = {
+ heroprice:'people person number reach reached conversation real prospect booked book cost share percent last past sixty two month day clinic a heard hear hit discussed came up',
+ prices:'rep team quote quoted consistent consistently each item different clinic a last past day price price',
+ whynot:'arent dont didnt wont doesnt reason main top not people prospect booking clinic a last past day caller',
+ topics:'ask asked service want wanted people prospect topic clinic a last past day caller call about',
+ sources:'win better source clinic a last past day google ad id than',
+ spam:'tag person prospect patient actual clinic a last past day many call',
+ noresp:'as after closing talk talked we close closed many two way last past month six lead call',
+ lost:'label crm logged right correct log last past month six',
+ askrate:'asking asked book appointment time',
+ dial:'wait long lead today new speed response call first dialed dialled',
+ follow:'conversation followed again called dialed dialled lead last past month six clinic a b c',
+ down:'fewer get fall falling dropping dropped drop decline declining low lower patient clinic b',
+ themes:'common top topic recurring repeat most conversation clinic a last past month six',
+ unans:'we missed miss missing answered answer office line last past month clinic b c not'
+};
+const stem = w => w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+const toks = s => s.toLowerCase().replace(/[’']/g, '').split(/[^a-z]+/).filter(w => w && !STOP.has(w)).map(stem);
+const VOC = {};
+/* and the question must ask the same thing: each listed question needs its own key idea */
+const NEED = {
+ heroprice:[/close rate|as far as|g[eo]t to|reach/, /close rate|price|cost/], prices:[/same|consisten|differ/], whynot:[/\bnot\b|\b(didnt|dont|arent|wont|doesnt)\b/], topics:[/ask|want/],
+ sources:[/click|google/], spam:[/spam/, /real|actual|people|person/], noresp:[/no response/, /conversation|talk/], lost:[/match|right|correct/, /reason|label/],
+ askrate:[/\breps?\b/, /\bask/], dial:[/dial/, /wait|long/], follow:[/never|\bno\b|\bnot\b|without/, /follow|again|conversation/], down:[/down|fall|drop|declin|fewer|low/, /patient/],
+ themes:[/theme|topic|coming up|common/], unans:[/unanswered|\bmiss|not answered/]
+};
+const asksSame = (q, text) => { const s = text.toLowerCase().replace(/[’']/g, ''); if (/\b(which|what|best|worst|top) reps?\b|\bwho\b/.test(s) && !['askrate','dial'].includes(q.id)) return false; if (q.id === 'noresp' && /\b(no|without)( a| any)?( real)? (conversation|talk)/.test(s)) return false; return NEED[q.id].every(r => r.test(s)); };
+const fits = (q, text) => { VOC[q.id] = VOC[q.id] || new Set(toks(q.text + ' ' + ALSO[q.id] + ' clinic')); const w = toks(text); return w.length > 1 && w.every(x => VOC[q.id].has(x)) && asksSame(q, text); };
+function answerFor(text){
+  const t = ' ' + text.toLowerCase().replace(/[’']/g, '') + ' ';
+  let best = null, score = 0;
+  const namedAll = CLINICS.filter(c => hasClinic(t, c));
+  Q.filter(q => fits(q, text)).forEach(q => { const hits = q.kw.filter(k => t.includes(k)).length || 1; const s = hits ? hits + (namedAll.some(c => q.clinics.includes(c)) ? 0.5 : 0) : 0; if (s > score){ best = q; score = s; } });
+  if (!best) return {miss:'CloseBook can’t answer that from this preview, so it says so rather than guess. In the product, the question goes to our analyst. The questions it can answer here are listed below.'};
+  const scopeMiss = {miss:`In this preview, this answer covers ${best.scope}. Try one of the questions below.`};
+  const inScope = c => best.clinics.includes(c);
+  const named = CLINICS.filter(c => hasClinic(t, c));
+  if (named.some(c => !inScope(c))) return scopeMiss;
+  if (best.need && !named.some(inScope)) return scopeMiss;
+  if (unknownPlace(text)) return scopeMiss;
+  let rest = t;
+  (best.allow || []).forEach(a => { rest = rest.replace(new RegExp('(^|[^\\da-z])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:,?\\s*\\d\\d\\d\\d)?(?![\\da-z])', 'g'), '$1 '); });
+  if (PERIOD.test(rest)) return scopeMiss;
+  return {q:best};
+}
+function showAnswer(text){
+  const box = document.getElementById('answer');
+  st.lastAsk = text;
+  const r = answerFor(text);
+  if (r.miss){ box.innerHTML = `<article class="card answer"><p class="you" data-ok>You asked: ${esc(text)}</p><p>${esc(r.miss)}</p></article>`; return; }
+  st.answer = r.q.id;
+  const M = META[r.q.id], fol = M.f.map(qById);
+  box.innerHTML = `<article class="card answer" id="ans-${r.q.id}"><p class="you" data-ok>You asked: ${esc(text)}</p>${A[r.q.id]()}
+   <details><summary>How CloseBook counted</summary><p>${esc(M.how)}</p></details>
+   <p class="note">This answer covers ${esc(r.q.scope)}. ${sees(M.v) ? link(M.v, esc(M.t), M.c) : ''}</p>
+   <p class="note" style="margin:10px 0 0">Ask next</p><div class="follow">${fol.map(x => `<button type="button" class="btn small" data-act="q" data-q="${x.id}" data-ok>${esc(x.text)}</button>`).join('')}</div></article>`;
+}
+function renderQList(){
+  const seats = ['Marketing lead','Sales head','Leadership'];
+  document.getElementById('qlist').innerHTML = seats.map(s => `<div><h3>${s}</h3>${Q.filter(q => q.seat === s).map(q => `<button type="button" class="q" data-act="q" data-q="${q.id}" data-ok>${esc(q.text)}</button>`).join('')}</div>`).join('');
+}
+
+/* ---------- sample renderers ---------- */
+function currentLeads(){
+  return S.leads.map(l => (l.group === 'flag' && st.flags[l.id] === 'fixed') ? Object.assign({}, l, {group:'due', next:'Today: ' + ((S.calls[l.id] || {}).task || 'follow up') + ' (label fixed)'}) : (l.group === 'flag' && st.flags[l.id] === 'wrong') ? Object.assign({}, l, {group:'done'}) : l);
+}
+function leadRows(list){
+  return list.map(l => {
+    let right = '';
+    if (l.group === 'new'){ const m = l.wait + Math.floor((Date.now() - loadedAt) / 60000); right = `<span class="pill ${m > 15 ? 'warn' : 'plain'} clock" data-wait="${l.wait}">${m} min</span>`; }
+    else if (l.group === 'due') right = `<span class="pill ${l.overdue ? 'warn' : 'plain'}">${esc(l.next.split(':')[0])}${l.overdue ? ', overdue' : ''}</span>`;
+    else if (l.group === 'flag') right = st.flags[l.id] === 'back' ? `<span class="pill warn">${st.seat === 'rep' ? 'Flag for you' : 'With the rep'}</span>` : '<span class="pill warn">Flag</span>';
+    const sub = l.group === 'flag' ? l.why : l.group === 'due' ? (s => s.charAt(0).toUpperCase() + s.slice(1))(l.next.split(': ').slice(1).join(': ')) : `${l.source} · ${l.rep}`;
+    return `<button type="button" class="lrow" data-act="lead" data-id="${l.id}"><span class="id">${l.id}</span><span><span>${esc(l.program)} · ${esc(l.clinic)}</span><br><span class="meta">${esc(sub)}</span></span>${right}</button>`;
+  }).join('');
+}
+function repTable(cols){
+  const H = {rep:'Rep', leads:'Leads', dial:'First dial in target', reach:'Reached', ask:'Specific booking ask', labels:'Label matches call', fup:'Follow-ups on time', q:'Call quality (of 10)'};
+  return `<div class="scroll"><table id="repTableInner"${' class="flagT"'}><thead><tr>${cols.map(c => `<th class="${c === 'rep' ? '' : 'n'}">${H[c]}</th>`).join('')}</tr></thead><tbody>${S.reps.map(r => `<tr>${cols.map(c => `<td class="${c === 'rep' ? '' : 'n'}"${c === 'rep' ? '' : ` data-h="${H[c]}"`}>${c === 'rep' ? `<b>${esc(r[c])}</b>` : esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- screens ---------- */
+function renderHome(){
+  document.getElementById('homeLedger').innerHTML = `${tagS}<h3>Logged in the CRM, against what the call showed</h3><div class="ledger"><div class="lh"><span>Logged</span><span>The call showed</span><span></span></div>${S.home.map(r => `<div class="lr"><span>${esc(r[0])}</span><span>${esc(r[1])}</span><span class="pill ${r[2]}">${r[2] === 'ok' ? 'Matches' : 'Flag'}</span></div>`).join('')}</div><p class="note" style="margin-top:10px">The sales head sees each flag first and sends it to the rep. It stays open until the rep updates the CRM, or the sales head marks CloseBook wrong.</p>`;
+}
+function renderReport(){
+  document.getElementById('v-report').innerHTML = `<h1>Weekly report card</h1><p class="lede">For leadership and the sales head. Three levels: how CloseBook sorted the calls against how they were logged, how good the conversations were, and what keeps coming up. The weekly checks at the end are set against week 1.</p>
+  <div class="stack" id="rcTop">
+  <div class="card"><h2>Classification: what was logged, against what happened</h2><p class="mute">Starting point from CloseBook’s first read of leads closed as No Response.</p>
+   <div class="stats"><div class="stat"><span class="big">${F('n_closed')}</span><small>${FL('n_closed')}</small></div><div class="stat"><span class="big">${F('n_2min')}</span><small>${FL('n_2min')}</small></div><div class="stat"><span class="big">${F('n_real_pct')}</span><small>${FL('n_real_pct')}</small></div><div class="stat"><span class="big">${F('lr_nr_match')}</span><small>${FL('lr_nr_match')}</small></div></div>
+   <h3 style="margin-top:14px">How the reviewed conversations ended</h3>${factBars([['Not now','n_notnow_pct','r'],['Follow-up promised, no decision','n_fup_pct','r'],['Information only','n_info_pct','r'],['Said no on price','n_priceno_pct','r']])}<p class="note" style="margin-top:8px">The first three ended with no decision. The rest had no real conversation.</p>${chips('S1')}</div>
+  <div class="card"><h2>Quality of conversation</h2><div class="scroll"><table class="flagT"><thead><tr><th>On the call</th><th class="n">No Response, could have booked</th><th class="n">Won</th></tr></thead><tbody>
+   <tr><td>No specific booking ask</td><td class="n" data-h="No Response, could have booked">${F('call_noask_nr')}</td><td class="n" data-h="Won">${F('call_noask_won')}</td></tr>
+   <tr><td>Price given</td><td class="n" data-h="No Response, could have booked">${F('call_price_nr')}</td><td class="n" data-h="Won">${F('call_price_won')}</td></tr>
+   <tr><td>Partner or family part of the decision</td><td class="n" data-h="No Response, could have booked">${F('call_family_nr')}</td><td class="n" data-h="Won">${F('call_family_won')}</td></tr></tbody></table></div>
+   <ul class="facts" style="margin-top:10px"><li>${F('n_noredial_pct')} ${FL('n_noredial_pct')}.</li><li>Median gap from that call to the close: ${F('n_days')} days.</li></ul>${chips('S1')}</div>
+  <div class="card"><h2>Key insights</h2><div class="g3">
+   <div class="panel"><h3>“Not now” is the most common ending</h3><p>${F('n_notnow_pct')} of reviewed No Response conversations ended in “not now”. Of No Response leads with a 2+ minute call, ${F('n_noredial_pct')} got no further call.</p></div>
+   <div class="panel"><h3>The booking ask is the gap</h3><p>Price was given on ${F('call_price_nr')} of No Response calls that could have booked, against ${F('call_price_won')} of won calls, but there was no specific booking ask on ${F('call_noask_nr')}.</p></div>
+   <div class="panel"><h3>Clinic A: fit first, then cost</h3><p>${F('a_np_fit')} ${FL('a_np_fit')}. Cost was the reason for ${F('a_cost_reason')} prospects who did not book. Insurance came up in ${F('a_cost_ins')} of those cost cases.</p></div></div>${chips('S1','S2')}</div>
+  <div class="card"><h2>Three things to watch each week</h2><p class="mute">Each check is measured against week 1. The weekly columns fill in from go-live.</p><div class="scroll"><table class="flagT"><thead><tr><th>Check</th><th>Starting point</th><th>Week 1</th><th>This week</th></tr></thead><tbody>
+   <tr><td>More real conversations end with a clear ask to book</td><td>Share of real conversations with a clear ask, set in the first week</td><td class="mute" data-h="Week 1">Starts at go-live</td><td class="mute" data-h="This week">Starts at go-live</td></tr>
+   <tr><td>Fewer real calls closed as No Response</td><td>${F('n_2min_pct')} of No Response closures had a 2+ minute call first</td><td class="mute" data-h="Week 1">Starts at go-live</td><td class="mute" data-h="This week">Starts at go-live</td></tr>
+   <tr><td>More new patients</td><td>Set from your practice system at go-live</td><td class="mute" data-h="Week 1">Starts at go-live</td><td class="mute" data-h="This week">Starts at go-live</td></tr></tbody></table></div>${chips('S1')}</div>
+  ${leadLevel() ? `<div class="sample">${tagS}<h3>Calls for this week’s review</h3>${agenda()}</div>` : ''}
+  </div>`;
+}
+function agenda(){
+  return S.review.map(r => `<button type="button" class="lrow" data-act="lead" data-id="${r.id}"><span class="id">${r.id}</span><span><span>${r.kind === 'Copy' ? 'A call to copy' : 'A call to coach'}</span><br><span class="meta">${esc(r.why)}</span></span><span class="pill ${r.kind === 'Copy' ? 'ok' : 'warn'}">${r.kind}</span></button>`).join('');
+}
+const repSees = l => l.rep === S.rep_me && (l.group !== 'flag' || ['back','fixed'].includes(st.flags[l.id]));
+function renderLeads(){
+  const mine = st.mode === 'mine';
+  const L = currentLeads().filter(l => l.group !== 'done' && (!mine || repSees(l)));
+  const pick = g => g === 'overdue' ? L.filter(l => l.group === 'due' && l.overdue) : g === 'due' ? L.filter(l => l.group === 'due' && !l.overdue) : L.filter(l => l.group === g);
+  const grp = (g, t) => { const x = pick(g); return x.length ? `<h3 style="margin-top:14px">${t}</h3>${leadRows(g === 'new' ? x.sort((a,b) => b.wait - a.wait) : x)}` : ''; };
+  document.getElementById('v-leads').innerHTML = `<h1>Today’s leads</h1><p class="lede">Who to call first, what is due today, and which labels to check. Each row opens the lead.</p>
+  <div class="g2"><div class="sample" id="leadBoard">${tagS}<div class="shead"><span class="note">${mine ? 'My leads: ' + esc(S.rep_me) : 'Whole team'} · first-dial target ${esc(S.target)}</span></div>
+   ${grp('new','Waiting for a first dial')}${grp('overdue','Overdue follow-ups')}${grp('due','Follow-ups due today')}${grp('flag', mine ? 'Flags on your calls' : 'Flags still open')}</div>
+   <div class="stack"><div class="card"><h3>Why the clock matters</h3><ul class="facts"><li>Clinic A: ${F('a_dial_hour')} ${FL('a_dial_hour')}.</li><li>Median wait for a first dial: ${F('a_dial_median')}.</li></ul>${chips('S3')}</div>
+   <div class="card"><h3>Why the day 2, 5 and 10 rhythm matters</h3><ul class="facts"><li>${F('n_noredial_pct')} ${FL('n_noredial_pct')}.</li><li>Across those leads, the median gap from that call to the close was ${F('n_days')} days.</li></ul>${chips('S1')}</div></div></div>`;
+}
+function renderCall(){
+  if (st.seat === 'rep' && !S.leads.some(l => l.id === st.lead && repSees(l))) st.lead = (S.leads.find(repSees) || {}).id;
+  if (st.seat === 'rep' && ['back','fixed'].includes(st.flags['S-2214']) && !st.lead) st.lead = 'S-2214';
+  const lead = S.leads.find(l => l.id === st.lead);
+  if (!lead){ document.getElementById('v-call').innerHTML = `<h1>Call card</h1><div class="sample">${tagS}<p>No lead with that ID in this preview. Pick one from the lead board.</p></div>`; return; }
+  const c = S.calls[lead.id], fixed = st.flags[lead.id] === 'fixed';
+  const pick = `<label class="note" for="leadPick">Lead </label><select id="leadPick" style="min-height:40px;font:15px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px">${S.leads.filter(l => (l.group !== 'done' || S.calls[l.id]) && (st.seat !== 'rep' || repSees(l))).map(l => `<option value="${l.id}"${l.id === lead.id ? ' selected' : ''}>${l.id} · ${esc(l.program)}</option>`).join('')}</select>`;
+  let left, crm;
+  if (c){
+    left = `<div class="sample" id="callCard">${tagS}<p>${pick}</p><div class="shead"><h2 style="margin:0">${lead.id} · ${esc(lead.program)}</h2><span class="pill plain">Call quality ${esc(c.score)}</span></div>
+     <p class="mute">${esc(lead.clinic)} · ${esc(lead.source)} · ${esc(lead.rep)} · ${esc(c.dir)} call, ${esc(c.len)}, ${esc(c.when)}</p>
+     <div class="checks" id="checks">${c.checks.map(k => `<div><small>${esc(k[0])}</small><span class="${k[2] === 'ok' ? 'ok' : k[2] === 'warn' ? 'warn' : ''}" style="color:var(--${k[2] === 'ok' ? 'green' : k[2] === 'warn' ? 'orange' : 'ink'})">${esc(k[1])}</span></div>`).join('')}</div>
+     <div class="ledger"><div class="lh"><span>Logged in the CRM</span><span>What the call showed</span><span></span></div><div class="lr"><span>${fixed ? esc(c.fix) + '<br><span class="note">Was logged: ' + esc(c.logged) + '</span>' : esc(c.logged)}</span><span>${esc(c.shows)}</span><span class="pill ${c.match || fixed ? 'ok' : st.flags[lead.id] === 'wrong' ? 'plain' : 'warn'}">${c.match ? 'Matches' : fixed ? 'Fixed by the rep' : st.flags[lead.id] === 'wrong' ? 'CloseBook was wrong' : 'Flag'}</span></div></div>
+     ${c.match || fixed || st.flags[lead.id] === 'wrong' ? '' : `<p style="margin-top:10px"><b>Suggested label:</b> ${esc(c.fix)}${st.flags[lead.id] === 'back' ? ' <span class="pill warn">With the rep</span>' : ''}</p>`}
+     <div class="panel" style="margin-top:10px"><h3>Coaching tip</h3><p style="margin:0">${esc(c.coach)}</p></div>
+     ${leadLevel() ? '<p class="note" style="margin-top:12px">The recording stays in your phone system. In the product, this card links to it there.</p>' : ''}<h3 style="margin-top:14px">Moments on the call</h3><ul class="facts">${c.moments.map(m => `<li><b style="font-variant-numeric:tabular-nums">${esc(m[0])}</b> · ${esc(m[1])}</li>`).join('')}</ul></div>`;
+    const fl = st.flags[lead.id], none = x => `<div class="sample" id="crm">${tagS}<h3>On the lead in your CRM</h3><p>${x}</p></div>`;
+    crm = c.match ? none('Nothing is added. The label matches the call.') : fl === 'wrong' ? none((st.was[lead.id] === 'back' ? 'The note stays on the lead, marked as withdrawn. ' : 'Nothing was added to the lead. ') + 'The sales head marked CloseBook wrong: ' + esc(st.why[lead.id]) + '.') : `<div class="sample" id="crm">${tagS}<p class="note">${fl === 'back' || fixed ? 'On the lead in your CRM, where reps already work. No new login.' : 'Not on the lead yet. This is what the rep gets in the CRM if the sales head sends the flag.'}</p><div class="crm"><div class="ct"><span>Lead ${lead.id} · ${esc(lead.program)}</span><span class="mute">${esc(lead.clinic)}</span></div><div class="cb">
+     <div class="box"><b>CloseBook note</b>${esc(c.note)}<br><span class="mute">Coaching tip: ${esc(c.coach)}</span></div>
+     <div class="box"><b>Task</b>${esc(c.task)}</div>
+     <div><span class="pill ${fixed ? 'ok' : 'warn'}">${fixed ? 'Label changed by the rep: ' + esc(c.fix) : 'CloseBook: label change suggested'}</span></div></div></div></div>`;
+  } else {
+    left = `<div class="sample" id="callCard">${tagS}<p>${pick}</p><h2>${lead.id} · ${esc(lead.program)}</h2><p class="mute">${esc(lead.clinic)} · ${esc(lead.source)} · ${esc(lead.rep)}</p><div class="checks" id="checks"><div><small>Call</small><span>${lead.group === 'new' ? 'No call yet' : 'Earlier call not included in this sample'}</span></div><div><small>Next step</small><span>${esc(lead.next || 'First dial now')}</span></div></div><p class="note">${lead.group === 'new' ? 'The call card fills in after the first conversation.' : 'In the product, the last call’s card shows here.'}</p></div>`;
+crm = `<div class="sample" id="crm">${tagS}<h3>On the lead in your CRM</h3><p>Nothing is added. CloseBook only writes to the CRM when the sales head sends a flag. Follow-ups stay on the Leads screen.</p></div>`;
+  }
+  document.getElementById('v-call').innerHTML = `<h1>Call card</h1><p class="lede">What the call showed, how it was logged, and one coaching tip. When the sales head sends a flag, the note and a task go on the lead in your CRM.</p><div class="g2">${left}${crm}</div>`;
+  document.getElementById('leadPick').addEventListener('change', e => { st.lead = e.target.value; renderCall(); });
+}
+const WHY = ['the label was right','it misread the call','it matched the wrong lead','another reason'];
+function renderLabels(){
+  const open = S.flags.filter(f => !['fixed','wrong'].includes(st.flags[f.id])).length;
+  document.getElementById('v-labels').innerHTML = `<h1>Label check</h1><p class="lede">Leads whose CRM label doesn’t match the call. Send the flag to the rep, or tell CloseBook it got the call wrong. CloseBook never changes a label: the flag closes when the rep fixes it, or when you mark CloseBook wrong.</p>
+  <div class="stack"><div class="sample" id="flagQueue">${tagS}<div class="shead"><h3 style="margin:0">Open flags</h3><span class="pill ${open ? 'warn' : 'ok'}">${open} open</span></div><table class="flagT"><thead><tr><th>Lead</th><th>Logged</th><th>The call showed</th><th>Suggested label</th><th>Next step</th><th>Decision</th></tr></thead><tbody>
+   ${S.flags.map(f => { const s = st.flags[f.id]; return `<tr><td><a href="#call" data-act="lead" data-id="${f.id}">${f.id}</a><br><span class="note">${esc(f.rep)}</span></td><td data-h="Logged">${esc(f.logged)}</td><td data-h="The call showed">${esc(f.shows)}</td><td data-h="Suggested label">${esc(f.fix)}</td><td data-h="Next step">${esc(f.next)}</td><td>${s === 'fixed' ? '<span class="pill ok">Fixed by the rep</span>' : s === 'wrong' ? `<span class="pill plain">CloseBook was wrong: ${esc(st.why[f.id])}</span>` : s === 'ask' ? `<label class="note" for="why-${f.id}">What did CloseBook get wrong?</label><select id="why-${f.id}" data-why="${f.id}" style="min-height:40px;font:15px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px"><option value="">Pick a reason</option>${WHY.map(w => `<option>${w}</option>`).join('')}</select> <button type="button" class="btn small" data-act="keep" data-id="${f.id}">Cancel</button>` : s === 'back' ? `<div style="display:grid;gap:6px"><span class="pill warn">With ${esc(f.rep)}, still open</span><button type="button" class="btn small" data-act="fixed" data-id="${f.id}">Rep updated the CRM</button><button type="button" class="btn small" data-act="wrong" data-id="${f.id}">CloseBook is wrong</button></div>` : `<div style="display:grid;gap:6px"><button type="button" class="btn small primary" data-act="back" data-id="${f.id}">Send to rep</button><button type="button" class="btn small" data-act="wrong" data-id="${f.id}">CloseBook is wrong</button></div>`}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="g2"><div class="card" id="lostReasons"><h3>Does the logged reason match the call?</h3>${factBars([['No Response','lr_nr_match','r'],['Not interested','lr_notint_match','r'],['Price objection','lr_price_match','r'],['Needs time','lr_time_match','r']], 'o')}<p class="note" style="margin-top:8px">Share of reviewed calls where the logged reason matches how the call ended.</p>${chips('S1')}</div>
+  <div class="card"><h3>Spam tags on real people</h3><ul class="facts"><li>${F('s_likely')} spam-tagged leads in the last 90 days looked like likely patients when their calls were read; ${F('s_still')} of them were still filed as spam a week later.</li></ul>${chips('S8')}</div></div></div>`;
+}
+function renderReps(){
+  document.getElementById('v-reps').innerHTML = `<h1>Rep scorecard</h1><p class="lede">Each rep on first dial, reach, the ask to book, label accuracy, follow-ups and call quality, set against the group-wide starting point.</p>
+  <div class="sample" id="repTable">${tagS}<p class="note">This week, all clinics and lead types.</p>${repTable(['rep','leads','dial','reach','ask','labels','fup','q'])}</div>
+  <div class="g2" style="margin-top:16px"><div class="card"><h3>Group-wide starting point</h3><ul class="facts"><li>No specific booking ask on ${F('call_noask_nr')} of No Response calls that could have booked, against ${F('call_noask_won')} of won calls. The sample columns show the share of each rep’s calls with an ask, so compare the direction, not the exact number.</li><li>${F('n_noredial_pct')} ${FL('n_noredial_pct')}.</li></ul>${chips('S1')}</div>
+  <div class="sample" id="agenda">${tagS}<h3>Weekly review: two calls</h3>${agenda()}</div></div>`;
+}
+function renderClinics(){
+  const C = {ca:'Clinic A', cb:'Clinic B', cc:'Clinic C'};
+  const M5 = ['Month 1','Month 2','Month 3','Month 4','Month 5'];
+  let body = '';
+  if (st.clinic === 'ca') body = `<div class="g2"><div class="stack">
+    <div class="card"><h2>Leads created in the last 60 days, in the CRM</h2>${factBars([['Leads created','a_leads','a'],['Carried a spam stage or tag','a_spam','a'],['Reached a 2+ minute conversation','a_reach','a'],['Calls, but none of 30 seconds or more','a_never30','a'],['No call on the phone system','a_nocall','a']])}
+     <ul class="facts" style="margin-top:8px"><li>Won: ${F('a_won_opps')}.</li></ul>${chips('S2')}</div>
+    <div class="card"><h2>Last 60 days: lead phone numbers, from connected call to booking</h2><p class="mute">Each lead’s phone number counts once. The phone system counts a voicemail drop as connected.</p>
+     <ul class="facts"><li>${F('a_conn')} ${FL('a_conn')}.</li><li>Of these, ${F('a_conn_vm')} ${FL('a_conn_vm')}, and ${F('a_conn_no30')} ${FL('a_conn_no30')}.</li><li>${F('a_real')} ${FL('a_real')}.</li><li>${F('a_booked')} booked on the call; the share is of the ${F('a_real')} prospects with a real conversation.</li></ul>
+     <p class="note" style="margin-top:8px"><a href="#ask" data-act="askprice">Ask: how many got as far as price?</a></p>${chips('S2')}</div>
+    <div class="card"><h2>New patients by month</h2>${factBars([['Month 1','a_np_m1','a'],['Month 2','a_np_m2','a'],['Month 3','a_np_m3','a'],['Month 4','a_np_m4','a'],['Month 5, incl. bookings to month end','a_np_m5','a']])}${chips('S5')}</div></div>
+   <div class="stack"><div class="card" id="leadQuality"><h3>Which leads were won more often</h3>${factBars([['Leads with a Google click ID','a_win_click','r'],['All other leads','a_win_other','r']])}<p class="note" style="margin-top:8px">CRM wins. Calls from ads carry no click ID, so “all other leads” includes some ad calls. These are small numbers, so read them as a signal, not a firm rate.</p>${chips('S4')}</div>
+    <div class="card"><h3>No Response at this clinic</h3><ul class="facts">${li('a_nr_closed')}${li('a_nr_2min')}<li>${F('a_nr_noredial')} ${FL('a_nr_noredial')}.</li></ul>${chips('S1')}</div>
+    <div class="flagnext"><h3>CloseBook would flag next</h3><p>Cost came up with ${F('a_cost_up')} prospects who had a real conversation, and two items were each quoted at a second, lower price. One price sheet for every rep, and an insurance answer that explains self-pay value, HSA/FSA and a superbill.</p><p style="margin:0">${link('price','Open the price page')}</p>${chips('S2')}</div></div></div>`;
+  if (st.clinic === 'cb') body = `<div class="g2"><div class="stack">
+    <div class="card"><h2>Ad-lead opportunities by month</h2>${factSeries('b_opps', M5)}${chips('S6')}</div>
+    <div class="card"><h2>New patients by month</h2>${factSeries('b_np', M5)}<p class="note">A separate series from the ad leads above; not a conversion rate.</p>${chips('S6')}</div></div>
+   <div class="stack"><div class="card"><h3>Ad leads won</h3>${factBars([['Months 1 to 3','b_win_early','r'],['Months 4 to 5','b_win_late','r']])}<p class="note" style="margin-top:8px">${FL('b_win_late')}.</p>${chips('S6')}</div>
+    <div class="card"><h3>Office line in open hours</h3><ul class="facts"><li>Calls unanswered in open hours, months 3 to 5: ${F('b_unans')}.</li></ul>${chips('S6')}</div>
+    <div class="card"><h3>No Response at this clinic</h3><ul class="facts">${li('b_nr_closed')}${li('b_nr_2min')}${li('b_nr_open')}<li>${F('b_nr_noredial')} ${FL('b_nr_noredial')}.</li></ul>${chips('S1')}</div>
+    <div class="flagnext"><h3>CloseBook would flag next</h3><p style="margin:0">New patients moved with ad leads, so look at lead volume first. Then work the No Response leads that had a real conversation.</p></div></div></div>`;
+  if (st.clinic === 'cc') body = `<div class="g2"><div class="stack">
+    <div class="card"><h2>Ad-tagged leads by month</h2>${factSeries('c_leads', M5)}${chips('S7')}</div>
+    <div class="card"><h2>New patients by month</h2>${factSeries('c_np', M5)}<p class="note">A separate series from the ad leads above; not a conversion rate.</p>${chips('S7')}</div></div>
+   <div class="stack"><div class="card"><h3>Calls in open hours</h3><ul class="facts"><li>Open-hours inbound calls unanswered last month: ${F('c_unans')}.</li></ul>${chips('S7')}</div>
+    <div class="card"><h3>No Response at this clinic</h3><ul class="facts">${li('c_nr_closed')}${li('c_nr_2min')}${li('c_nr_open')}<li>${F('c_nr_noredial')} ${FL('c_nr_noredial')}.</li></ul>${chips('S1')}</div>
+    <div class="flagnext"><h3>CloseBook would flag next</h3><p style="margin:0">${F('c_open_opps')} ${FL('c_open_opps')}. Work them before they age out.</p>${chips('S7')}</div></div></div>`;
+  document.getElementById('v-clinics').innerHTML = `<h1>Clinics</h1><p class="lede">Clinic A from lead to conversation to booking to new patient. Clinics B and C show ad leads, new patients, missed calls and the No Response check. Each panel shows its own window. Three of the group’s clinics are shown here.</p>
+   <div id="clinicWrap"><div class="tabs2" role="group" aria-label="Clinic">${Object.entries(C).map(([k, v]) => `<button type="button" data-act="clinic" data-c="${k}" aria-pressed="${st.clinic === k}">${v}</button>`).join('')}</div><div id="clinicBody">${body}</div></div>`;
+}
+function renderPrice(){
+  document.getElementById('v-price').innerHTML = `<h1>Price and objections · Clinic A</h1><p class="lede">Last 60 days of calls. Did callers get as far as price, what were they quoted, and what stopped them booking?</p>
+  <div class="stack" id="priceTop">
+  <div class="card"><div class="stats"><div class="stat"><span class="big">${F('a_cost_up')}</span><small>${FL('a_cost_up')}</small></div><div class="stat"><span class="big">${F('a_dollar')}</span><small>${FL('a_dollar')}</small></div><div class="stat"><span class="big">${F('a_booked')}</span><small>booked on the call, out of ${F('a_real')} prospects with a real conversation</small></div></div>
+   <ul class="facts" style="margin-top:8px"><li>Who raised cost first: the rep ${F('a_raised_rep')} times, the caller ${F('a_raised_caller')} times; ${F('a_ins_open')} ${FL('a_ins_open')}.</li></ul>${chips('S2')}</div>
+  <div class="g2"><div class="card"><h2>What was quoted</h2><div class="scroll"><table><thead><tr><th>Item</th><th>As quoted</th></tr></thead><tbody>
+   <tr><td>Provider first visit</td><td>${F('a_first_hour')}<br>${F('a_first_hour_heard')}</td></tr>
+   <tr><td>${FL('a_visit_quotes')}</td><td>${F('a_visit_quotes')}</td></tr>
+   <tr><td>Peptide consult <span class="pill warn">Two prices</span></td><td>${F('a_prog_consult')}</td></tr>
+   <tr><td>Monthly program <span class="pill warn">Two prices</span></td><td>${F('a_prog_monthly')}</td></tr>
+   <tr><td>Testosterone starter</td><td>${F('a_prog_starter')}</td></tr></tbody></table></div>${chips('S2')}</div>
+   <div class="card"><h2>Why callers didn’t book</h2><ul class="facts"><li>${F('a_np_fit')} ${FL('a_np_fit')}.</li><li>Cost was the reason for ${F('a_cost_reason')} prospects who did not book (${F('a_cost_stated')}).</li><li>Insurance came up in ${F('a_cost_ins')} of those cost cases.</li><li>Of the ${F('a_noprice_n')} who ${FL('a_noprice_n')}: ${F('a_np_ins')} ${FL('a_np_ins')}; ${F('a_np_fit')} ${FL('a_np_fit')}; ${F('a_np_coord')} ${FL('a_np_coord')}.</li></ul>${chips('S2')}
+   <h3 style="margin-top:14px">Across all clinics</h3><ul class="facts"><li>Price was given on ${F('call_price_nr')} of No Response calls that could have booked and on ${F('call_price_won')} of won calls. Only ${F('n_priceno_pct')} of reviewed No Response conversations ended with a no on price after the offer.</li></ul>${chips('S1')}</div></div>
+  <div class="g2"><div class="card"><h2>What callers asked about</h2>${factBars([['Testosterone or TRT','a_topic_3','a'],['Weight loss','a_topic_4','a'],['Peptides','a_topic_1','a'],['Services not offered','a_topic_5','a'],['Hair restoration','a_topic_2','a']])}<p class="note" style="margin-top:8px">Each prospect is counted once, by what they asked about first.</p>${chips('S2')}</div>
+   <div class="stack"><div class="card"><h3>Also spotted</h3><ul class="facts">${li('a_cancelled')}${li('a_spamtag_real')}</ul>${chips('S2')}</div>
+   <div class="flagnext"><h3>What to change on the calls</h3><p style="margin:0">One price sheet for every rep. Answer the insurance question with self-pay value, HSA/FSA and a superbill. Offer two specific times before the call ends, and a short joint call when a partner decides too.</p></div></div></div></div>`;
+}
+const R = {report:renderReport, leads:renderLeads, call:renderCall, labels:renderLabels, reps:renderReps, clinics:renderClinics, price:renderPrice};
+const VIEWS = ['start','ask','report','leads','call','labels','reps','clinics','price'];
+const SEES = {rep:['start','leads','call'], head:['start','ask','report','leads','call','labels','reps'], mkt:['start','ask','clinics','price'], lead:['start','ask','report','clinics','price']};
+const LAND = {rep:'leads', head:'leads', mkt:'ask', lead:'report'};
+const sees = v => !st.seat || SEES[st.seat].includes(v);
+const leadLevel = () => !st.seat || st.seat === 'head';
+function setSeat(seat){
+  st.seat = seat;
+  st.mode = seat === 'rep' ? 'mine' : 'team';
+  document.querySelectorAll('.seats button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.seat === (seat || 'all'))));
+  document.querySelectorAll('nav.tabs a').forEach(a => { a.hidden = !sees(a.getAttribute('href').slice(1)); });
+  if (st.lastAsk) showAnswer(st.lastAsk);
+}
+function show(v){
+  if (!VIEWS.includes(v)) v = 'start';
+  if (!sees(v)){ go(LAND[st.seat]); return; }
+  if (v === 'ask' && !typer && !document.querySelector('#answer article')){ document.getElementById('q').value = Q[0].text; showAnswer(Q[0].text); }
+  if (R[v]) R[v]();
+  document.querySelectorAll('.view').forEach(s => { s.hidden = s.id !== 'v-' + v; });
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  const tabs = document.querySelector('nav.tabs'), cur = tabs && tabs.querySelector('a[aria-current=page]');
+  if (cur && tabs.scrollWidth > tabs.clientWidth){ const r = cur.getBoundingClientRect(), n = tabs.getBoundingClientRect(); tabs.scrollLeft += (r.left - n.left) - (n.width - r.width) / 2; }
+}
+function go(v){ if (!sees(v)) v = LAND[st.seat]; if (location.hash !== '#' + v) location.hash = v; else show(v); }
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); document.getElementById('askForm').requestSubmit(); } });
+
+/* ---------- walk-throughs ---------- */
+const W = {
+ rep:{name:'Sales rep', steps:[
+  {v:'leads', set:() => { st.mode = 'mine'; }, focus:'leadBoard', text:'Your morning starts here. New leads show how long they have waited for a first dial. Below them: follow-ups due today, and flags on your calls.'},
+  {v:'call', set:() => { st.lead = 'S-2214'; }, focus:'crm', text:'When the sales head sends you a flag, the note is on the lead in your CRM: what the call showed, the suggested label and a task. No new login.'},
+  {v:'call', set:() => { st.lead = 'S-2214'; }, focus:'checks', text:'The call card breaks the call down: did you reach them, was price handled, did you ask for a specific time. One coaching tip, and the next step.'}]},
+ head:{name:'Sales head', steps:[
+  {v:'leads', set:() => { st.mode = 'team'; }, focus:'leadBoard', text:'The whole team’s board: who is waiting for a first dial, which follow-ups are overdue or due today, and which flags are still open.'},
+  {v:'labels', focus:'flagQueue', text:'Every lead whose label does not match its call lands here. Send the flag to the rep, or tell CloseBook it got the call wrong. Each flag stays open until the rep updates the CRM or you mark CloseBook wrong.'},
+  {v:'reps', focus:'repTable', text:'Each rep on first dial, reach, the ask to book, label accuracy and call quality, beside the group-wide starting point.'},
+  {v:'reps', focus:'agenda', text:'For the weekly review, CloseBook picks two calls: one to copy and one to coach.'}]},
+ mkt:{name:'Marketing lead', steps:[
+  {v:'ask', run:'heroprice', focus:'answer', text:'Type the question in plain words. Here, the 60-day price question for Clinic A. CloseBook answers from the calls themselves and shows how it counted.'},
+  {v:'price', focus:'priceTop', text:'The full price picture for the clinic: who raises cost, what was quoted, where quotes differ, and why callers did not book.'},
+  {v:'clinics', set:() => { st.clinic = 'ca'; }, focus:'clinicWrap', text:'Each clinic from lead to booking to new patient, from the same records sales uses. Switch between Clinics A, B and C.'},
+  {v:'clinics', set:() => { st.clinic = 'ca'; }, focus:'leadQuality', text:'Which leads were won more often at Clinic A: leads with a Google click ID, or all other leads.'}]},
+ lead:{name:'Leadership', steps:[
+  {v:'report', focus:'rcTop', text:'One report card each week: how CloseBook sorted the calls, how good the conversations were, and the themes that keep coming up.'},
+  {v:'ask', run:'lost', focus:'answer', text:'How far the logged reasons are from what the calls show.'},
+  {v:'ask', run:'noresp', focus:'answer', text:'Ask anything in plain words. Here: which No Response closures had a real conversation.'}]}
+};
+let typer = null;
+function typeAndAsk(qid){
+  const q = qById(qid), box = document.getElementById('q');
+  if (typer) clearInterval(typer);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ box.value = q.text; showAnswer(q.text); setTimeout(() => focusEl('answer'), 60); return; }
+  box.value = ''; let i = 0;
+  typer = setInterval(() => { i += 2; box.value = q.text.slice(0, i); if (i >= q.text.length){ clearInterval(typer); typer = null; showAnswer(q.text); setTimeout(() => focusEl('answer'), 900); } }, 16);
+}
+function focusEl(id){
+  document.querySelectorAll('.focus').forEach(e => e.classList.remove('focus'));
+  const el = document.getElementById(id);
+  if (el){ el.classList.add('focus'); el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); }
+}
+function stopTyping(){ if (typer){ clearInterval(typer); typer = null; } }
+function runStep(){
+  stopTyping();
+  const w = W[st.seat], s = w.steps[st.step];
+  if (s.set) s.set();
+  go(s.v); show(s.v);
+  if (s.run){ document.getElementById('answer').innerHTML = ''; typeAndAsk(s.run); }
+  document.getElementById('wstep').textContent = `${w.name} · step ${st.step + 1} of ${w.steps.length}`;
+  document.getElementById('wtext').textContent = s.text;
+  document.querySelector('[data-act=wnext]').textContent = st.step === w.steps.length - 1 ? 'Finish' : 'Next';
+  document.querySelector('[data-act=wback]').disabled = st.step === 0;
+  setTimeout(() => focusEl(s.run ? 'askForm' : s.focus), s.run ? 50 : 30);
+}
+function startSeat(seat){
+  st.flags = {'S-2214':'back'}; st.why = {}; st.was = {}; st.lead = 'S-2214'; st.lastAsk = null;
+  setSeat(seat); st.step = 0;
+  document.getElementById('walk').hidden = false; document.body.classList.add('walking');
+  runStep();
+}
+function endWalk(){ stopTyping(); document.getElementById('walk').hidden = true; document.body.classList.remove('walking'); document.querySelectorAll('.focus').forEach(e => e.classList.remove('focus')); }
+
+/* ---------- source modal ---------- */
+function openSrc(src){
+  const s = SOURCES[src];
+  const ids = Object.keys(FACTS).filter(k => FACTS[k].src === src);
+  document.getElementById('srcTitle').textContent = s.label;
+  document.getElementById('srcBody').innerHTML = `<p class="mute" data-src="${src}">${esc(s.window)}</p><ul class="facts">${ids.map(k => li(k)).join('')}</ul>`;
+  const m = document.getElementById('srcModal'); m.hidden = false; m.querySelector('[data-act=srcclose]').focus({preventScroll:true}); m.firstElementChild.scrollTop = 0;
+}
+document.getElementById('srcModal').addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('srcModal').hidden = true; });
+document.getElementById('srcModal').addEventListener('click', e => { if (e.target.id === 'srcModal') e.target.hidden = true; });
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act;
+  if (a === 'seat') startSeat(t.dataset.seat);
+  else if (a === 'allseats'){ endWalk(); setSeat(null); show(location.hash.slice(1)); }
+  else if (a === 'wnext'){ const w = W[st.seat]; if (st.step < w.steps.length - 1){ st.step++; runStep(); } else endWalk(); }
+  else if (a === 'wback'){ if (st.step > 0){ st.step--; runStep(); } }
+  else if (a === 'wend') endWalk();
+  else if (a === 'askprice'){ e.preventDefault(); go('ask'); show('ask'); document.getElementById('q').value = Q[0].text; showAnswer(Q[0].text); }
+  else if (a === 'q'){ const q = qById(t.dataset.q); const box = document.getElementById('q'); if (location.hash !== '#ask') go('ask'); box.value = q.text; box.focus(); if (t.closest('.answer')) showAnswer(q.text); }
+  else if (a === 'lead'){ e.preventDefault(); st.lead = t.dataset.id; go('call'); show('call'); }
+  else if (a === 'mode'){ st.mode = t.dataset.mode; renderLeads(); }
+  else if (a === 'keep'){ st.flags[t.dataset.id] = st.was[t.dataset.id]; renderLabels(); }
+  else if (a === 'fixed' || a === 'back' || a === 'wrong'){ if (a === 'wrong') st.was[t.dataset.id] = st.flags[t.dataset.id]; st.flags[t.dataset.id] = a === 'wrong' ? 'ask' : a; renderLabels(); if (a === 'wrong') document.getElementById('why-' + t.dataset.id).focus(); if (st.lastAsk) showAnswer(st.lastAsk); }
+  else if (a === 'clinic'){ st.clinic = t.dataset.c; renderClinics(); if (t.tagName === 'A' && location.hash === '#clinics') show('clinics'); }
+  else if (a === 'src') openSrc(t.dataset.src);
+  else if (a === 'srcclose') document.getElementById('srcModal').hidden = true;
+});
+document.addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.why; if (id && e.target.value){ st.flags[id] = 'wrong'; st.why[id] = e.target.value; renderLabels(); if (st.lastAsk) showAnswer(st.lastAsk); } });
+document.getElementById('askForm').addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('q').value.trim(); if (v) showAnswer(v); });
+setInterval(() => { document.querySelectorAll('.clock').forEach(c => { const m = +c.dataset.wait + Math.floor((Date.now() - loadedAt) / 60000); c.textContent = m + ' min'; c.classList.toggle('warn', m > 15); c.classList.toggle('plain', m <= 15); }); }, 30000);
+
+/* ---------- boot ---------- */
+document.querySelectorAll('[data-f]').forEach(el => { if (!el.textContent){ const f = FACTS[el.dataset.f]; el.textContent = el.dataset.fk === 'l' ? f.label : f.v; } });
+document.querySelectorAll('[data-chips]').forEach(el => { el.outerHTML = chips(...el.dataset.chips.split(' ')); });
+renderHome(); renderQList();
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
